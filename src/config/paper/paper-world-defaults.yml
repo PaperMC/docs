@@ -1035,8 +1035,8 @@ misc:
     default: "false"
     description: >-
       Determines if the server uses legacy (pre-1.21.2) ender pearl behavior.
-      If enabled, ender pearls will no longer load chunks and will be saved with
-      the launching player instead of being saved as independent entities in the world.
+      If enabled, ender pearls will no longer load chunks and will not be saved with
+      the launching player, instead being saved as independent entities in the world.
   max-leash-distance:
     default: default
     description: >-

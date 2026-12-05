@@ -145,7 +145,7 @@ The general registration looks fairly similar to dynamically created dialogs:
 @Override
 public void bootstrap(final BootstrapContext context) {
     context.getLifecycleManager().registerEventHandler(
-        RegistryEvents.DIALOG.compose(),
+        RegistryEvents.compose(RegistryKey.DIALOG),
         event -> event.registry().register(
             DialogKeys.create(Key.key("papermc:custom_dialog")),
             builder -> builder
@@ -208,7 +208,7 @@ the bootstrapper so that we can easily retrieve it from the `AsyncPlayerConnecti
 be sent from.
 
 ```java
-context.getLifecycleManager().registerEventHandler(RegistryEvents.DIALOG.compose(),
+context.getLifecycleManager().registerEventHandler(RegistryEvents.compose(RegistryKey.DIALOG),
     event -> event.registry().register(
         DialogKeys.create(Key.key("papermc:praise_paperchan")),
         builder -> builder

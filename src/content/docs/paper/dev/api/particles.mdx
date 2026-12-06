@@ -54,6 +54,7 @@ speed values of each particle are randomized. The type is a
 [](jd:paper:org.bukkit.Particle$RandomizationType), and can be selected with
 [`ParticleBuilder.randomizationType(...)`](jd:paper:com.destroystokyo.paper.ParticleBuilder#randomizationType(org.bukkit.Particle.RandomizationType)),
 or by using the `spawnParticle(...)` overload that takes `speedX`, `speedY`, `speedZ` and a randomization type.
+The following types are available:
 
 - `DEFAULT`: multiplies each offset axis and each speed axis independently by its own Gaussian random value
   (similar to `Random.nextGaussian()`, with a mean of `0` and a standard deviation of `1`).
@@ -66,7 +67,7 @@ or by using the `spawnParticle(...)` overload that takes `speedX`, `speedY`, `sp
 Minecraft 26.3 renamed the particle `extra` value to `speed` and split it into three axes. Use
 [`ParticleBuilder.speed(double)`](jd:paper:com.destroystokyo.paper.ParticleBuilder#speed(double)) to set all axes at
 once, or [`ParticleBuilder.speed(double, double, double)`](jd:paper:com.destroystokyo.paper.ParticleBuilder#speed(double,double,double))
-to set each axis individually. The deprecated `ParticleBuilder.extra(...)` method is an alias for `speed(double)`.
+to set each axis individually.
 :::
 
 ## Directional particles

@@ -37,10 +37,14 @@ jobs:
           mkdir server
           curl -fsSL -o server/paper.jar "${{ steps.build.outputs.url }}"
           echo "${{ steps.build.outputs.sha256 }}  server/paper.jar" | sha256sum -c -
+          # Make sure the export succeeds: delete the current ones and check if the exported files exist
+          rm src/config/paper/paper-global.yml src/config/paper/paper-world-defaults.yml
           cd server
           java -jar paper.jar --export-config-docs ../src/config/paper
           cd ..
           rm -rf server
+          test -s src/config/paper/paper-global.yml
+          test -s src/config/paper/paper-world-defaults.yml
       - name: "open pull request"
         uses: peter-evans/create-pull-request@v7
         with:

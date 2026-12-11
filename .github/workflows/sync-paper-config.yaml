@@ -13,6 +13,7 @@ concurrency:
 jobs:
   sync:
     runs-on: namespace-profile-linux-default
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write

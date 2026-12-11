@@ -1,45 +1,53 @@
-export interface LeafData {
-  description: string;
-  default?: string;
+import { parse } from "yaml";
+
+// the config data format, as written by Paper's --export-config-docs option, and used for the hand-written files too
+
+export type CalloutSeverity = "default" | "warning" | "danger";
+
+export type Value = string | Value[] | { [key: string]: Value };
+
+export interface Setting {
+  comment?: string; // Markdown
+  callout?: CalloutSeverity; // always shows the comment, instead of only on click
+  default?: Value; // for settings
+  vanilla?: Value; // the value for Vanilla behavior, if it differs from the default
+  children?: Settings; // for sections
 }
 
-export interface MessageData {
-  message: string;
-  color?: string;
-  inline?: boolean;
+export type Settings = { [key: string]: Setting };
+
+interface ConfigFile {
+  "schema-version"?: string; // only in generated files
+  settings: Settings;
 }
 
-export type Data = { [key: string]: Data } | LeafData | MessageData;
+const SCHEMA_VERSION = "1";
 
-interface VanillaLeafData extends LeafData {
-  vanilla?: string;
-}
-
-type VanillaData = { [key: string]: Data } | VanillaLeafData | MessageData;
-
-// replaces "default" values with "vanilla" values, removes them if no "vanilla" value is defined
-export const filterVanilla = (input: VanillaData): Data | null => {
-  if ("message" in input) {
-    return input; // MessageData
+// parses a config data file
+export const parseConfig = (text: string): Settings => {
+  // the failsafe schema keeps every value as written, like 10.0 instead of 10
+  const file = parse(text, { schema: "failsafe" }) as ConfigFile;
+  const version = file["schema-version"];
+  if (version !== undefined && version !== SCHEMA_VERSION) {
+    throw new Error(`Unsupported config data schema version ${version}, expected ${SCHEMA_VERSION}`);
   }
 
-  if ("description" in input) {
-    const leaf = input as LeafData;
-    if ("vanilla" in leaf) {
-      leaf.default = (leaf as VanillaLeafData).vanilla!;
-      return leaf;
+  return file.settings;
+};
+
+// keeps only the settings with a Vanilla value, showing it in place of the default
+export const filterVanilla = (settings: Settings): Settings => {
+  const result: Settings = {};
+  for (const [key, setting] of Object.entries(settings)) {
+    if (setting.children) {
+      const children = filterVanilla(setting.children);
+      if (Object.keys(children).length > 0) {
+        result[key] = { ...setting, children };
+      }
+    } else if (setting.vanilla !== undefined) {
+      result[key] = { ...setting, default: setting.vanilla };
     }
-
-    return null; // remove key
   }
 
-  const result: { [key: string]: Data } = {};
-  for (const key in input) {
-    const converted = filterVanilla(input[key]);
-    if (converted !== null) {
-      result[key] = converted;
-    }
-  }
-
-  return Object.keys(result).length > 0 ? result : null;
+  return result;
 };

@@ -13,7 +13,8 @@ To ensure a smooth and collaborative contribution process, please follow the gui
 6. [Automatic constant replacement](#automatic-constant-replacement)
 7. [Linking to Javadocs](#linking-to-javadocs)
 8. [Referencing a build system dependency](#referencing-a-build-system-dependency)
-9. [Code of Conduct](#code-of-conduct)
+9. [Paper configuration reference](#paper-configuration-reference)
+10. [Code of Conduct](#code-of-conduct)
 
 ## Introduction
 
@@ -234,6 +235,25 @@ import { Tabs, TabItem } from "@astrojs/starlight/components";
   </TabItem>
 </Tabs>
 ```
+
+## Paper configuration reference
+
+The [global](https://docs.papermc.io/paper/reference/global-configuration) and
+[world](https://docs.papermc.io/paper/reference/world-configuration) configuration reference pages are generated from
+the comments in Paper's source code. Don't edit `src/config/paper/paper-global.yml` or `src/config/paper/paper-world-defaults.yml`
+by hand. Change the comments in Paper instead, following its [guidelines for config comments](https://github.com/PaperMC/Paper/blob/main/CONTRIBUTING.md#documentation).
+
+The `sync-paper-config` workflow keeps these files up to date. It runs daily and can also be run manually: it exports the
+configuration docs from the latest Paper build, and opens a pull request if they changed.
+
+To preview changes to the comments before they're in a Paper build, export the configuration docs from your Paper checkout
+into your docs checkout, and run the docs locally:
+
+```sh
+./gradlew :paper-server:runDevServer --args="--export-config-docs /path/to/docs/src/config/paper"
+```
+
+The export doesn't need an accepted EULA, and doesn't create or modify any world.
 
 ## Code of Conduct
 

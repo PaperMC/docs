@@ -7,14 +7,14 @@ tableOfContents: false
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import PaperGlobalYML from "/src/config/paper/paper-global.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
 The below YAML shows you the structure and default values for the global configuration (`config/paper-global.yml`).
 
-Click on a leaf node to view the description for that setting.
+Click on a highlighted setting or section to view its description.
 
 :::
 
-<ConfigNode data={parse(PaperGlobalYML)} />
+<ConfigNode data={parseConfig(PaperGlobalYML)} />

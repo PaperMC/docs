@@ -5,7 +5,7 @@ slug: paper/reference/vanilla-data-files
 ---
 
 import ConfigNode from "/src/components/ConfigNode.astro";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 import EulaYML from "/src/config/paper/eula.yml?raw";
 import BannedIpsYML from "/src/config/paper/banned-ips-single.yml?raw";
 import BannedPlayersYML from "/src/config/paper/banned-players-single.yml?raw";
@@ -16,8 +16,9 @@ import WhitelistYML from "/src/config/paper/whitelist-single.yml?raw";
 
 `eula.txt` is a simple config file that allows you to accept the [EULA](https://aka.ms/MinecraftEULA),
 which is required to run the Minecraft server.
+The server also writes a comment about the EULA and the date of creation at the top of the file.
 
-<ConfigNode data={parse(EulaYML)} lang="properties" path={["eula"]} />
+<ConfigNode data={parseConfig(EulaYML)} lang="properties" path={["eula"]} />
 
 ## `banned-ips.json`
 
@@ -33,7 +34,9 @@ Instead, use the `/ban-ip`, `/pardon-ip`, and `/banlist ips` commands to manage 
 
 :::
 
-<ConfigNode data={parse(BannedIpsYML)} lang="json" path={["banned_ips"]} />
+Each entry in the root array of `banned-ips.json` looks like this:
+
+<ConfigNode data={parseConfig(BannedIpsYML)} lang="json" path={["banned_ips"]} />
 
 
 ## `banned-players.json`
@@ -50,7 +53,9 @@ Instead, use the `/ban`, `/pardon`, and `/banlist players` commands to manage ba
 
 :::
 
-<ConfigNode data={parse(BannedPlayersYML)} lang="json" path={["banned_players"]} />
+Each entry in the root array of `banned-players.json` looks like this:
+
+<ConfigNode data={parseConfig(BannedPlayersYML)} lang="json" path={["banned_players"]} />
 
 ## `ops.json`
 
@@ -68,7 +73,9 @@ Instead, use the `/op`, `/deop` commands to manage ops.json.
 
 :::
 
-<ConfigNode data={parse(OpsYML)} lang="json" path={["ops"]} />
+Each entry in the root array of `ops.json` looks like this:
+
+<ConfigNode data={parseConfig(OpsYML)} lang="json" path={["ops"]} />
 
 ## `whitelist.json`
 
@@ -87,4 +94,6 @@ Instead, use the `/whitelist` command to manage whitelist.json.
 
 :::
 
-<ConfigNode data={parse(WhitelistYML)} lang="json" path={["whitelist"]} />
+Each entry in the root array of `whitelist.json` looks like this:
+
+<ConfigNode data={parseConfig(WhitelistYML)} lang="json" path={["whitelist"]} />

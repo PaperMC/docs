@@ -28,7 +28,8 @@ The path towards the command settings file. Defaults to `commands.yml`.
 The directory to look in for plugin JARs. Defaults to `plugins`.
 
 ##### `-S, --spigot-settings <yml file>`
-The path towards the Spigot configuration file. Defaults to `spigot.yml`.
+The path towards the legacy Spigot configuration file. Defaults to `spigot.yml`.
+Paper no longer uses this file, and only reads it to move its settings into the Paper configuration files.
 
 ##### `-W, --universe, --world-container, --world-dir <world directory>`
 The folder to put other world folders into. Defaults to `.` (this folder).
@@ -41,7 +42,8 @@ extra plugin directory.
 Additional plugin JAR file to load. May be specified multiple times for multiple plugin JARs.
 
 ##### `-b, --bukkit-settings <yml file>`
-The path towards the Bukkit configuration file. Defaults to `bukkit.yml`.
+The path towards the legacy Bukkit configuration file. Defaults to `bukkit.yml`.
+Paper no longer uses this file, and only reads it to move its settings into the Paper configuration files.
 
 ##### `-c, --config <properties file>`
 The path towards the Minecraft server properties file. Defaults to `server.properties`.

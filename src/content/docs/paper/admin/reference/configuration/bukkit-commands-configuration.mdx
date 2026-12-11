@@ -7,7 +7,7 @@ tableOfContents: false
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import CommandsYML from "/src/config/paper/commands.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
@@ -25,4 +25,4 @@ The aliases defined in this legacy file do not support modern features, such as:
 
 :::
 
-<ConfigNode data={parse(CommandsYML)} />
+<ConfigNode data={parseConfig(CommandsYML)} />

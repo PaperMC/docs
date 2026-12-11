@@ -1,1187 +1,1338 @@
-anticheat:
-  anti-xray:
-    enabled:
-      default: "false"
-      description: Controls the on/off state for the Anti-Xray system
-    engine-mode:
-      default: "1"
-      description: >-
-        Sets the Anti-Xray engine mode. 1 replaces specified blocks
-        (hidden-blocks) with other "fake" blocks, stone (deepslate at y < 0),
-        netherrack, or end_stone based on the dimension. In contrast, 2 will
-        replace both hidden-blocks and replacement-blocks with randomly
-        generated hidden-blocks. Similarly to engine mode 2, mode 3 will replace
-        each chunk layer with a random block from the hidden-blocks list.
-    hidden-blocks:
-      default: >-
-        [copper_ore, deepslate_copper_ore, raw_copper_block, gold_ore,
-        deepslate_gold_ore, iron_ore, deepslate_iron_ore, raw_iron_block,
-        coal_ore, deepslate_coal_ore, lapis_ore, deepslate_lapis_ore,
-        mossy_cobblestone, obsidian, chest, diamond_ore, deepslate_diamond_ore,
-        redstone_ore, deepslate_redstone_ore, clay, emerald_ore,
-        deepslate_emerald_ore, ender_chest]
-      description: >-
-        With engine-mode: 1, these blocks will be replaced by stone (deepslate
-        at y < 0), netherrack, or end_stone, based on the dimension. All types
-        of air are ignored on this list.
-
-        With engine-mode: 2, these blocks will be randomly placed in the world,
-        replacing both hidden-blocks and replacement-blocks. Tile entities, such
-        as chests or spawners, are not allowed on this list. Individual blocks
-        may be added multiple times, increasing their chance of being placed.
-
-        engine-mode: 3 is very similar to 2, but these blocks will be randomly
-        placed where each vertical chunk layer will take the same block from the
-        list.
-    lava-obscures:
-      default: "false"
-      description: >-
-        Whether to obfuscate blocks touching lava. Does not work well with
-        non-stone-like ore textures. This is because lava, while being mostly
-        opaque, does not cover blocks fully at the surface
-    max-block-height:
-      default: "64"
-      description: >-
-        Sets the maximum height (y coordinate, starting from the bottom of the
-        world) to which anti-xray will operate. Only integer multiples of 16 are
-        accepted. All other values will be rounded down. The [Minecraft Wiki
-        page about Ore](https://minecraft.wiki/w/Ore) may be helpful in
-        determining the best value for you
-    replacement-blocks:
-      default: "[stone, oak_planks, deepslate]"
-      description: >-
-        With engine-mode: 1, replacement blocks are not used. Changing this list
-        will have no effect.
-
-        With engine-mode: 2, both replacement-blocks and hidden-blocks are
-        randomly replaced by hidden-blocks. While tile entities are ignored in
-        the hidden-blocks list, they may be added to the replacement-blocks
-        list. All types of air blocks are ignored here.
-
-        With engine-mode: 3, the behavior is the same as engine-mode: 2, but the
-        replacement-blocks list is used to determine which blocks are used for
-        each vertical chunk layer.
-    update-radius:
-      default: "2"
-      description: >-
-        Radius for block updates which will be sent containing real block data
-        when the client interacts with a block. Only values 0, 1, and 2 are
-        accepted. Values smaller than 0 will be rounded up to 0, while values
-        larger than 2 will be rounded down to 2. 0 is only designed for testing
-        purposes. Do not use it in production
-    use-permission:
-      default: "false"
-      description: >-
-        Whether to allow players with the paper.antixray.bypass permission to
-        bypass anti-xray. Checking this permission is disabled by default as
-        legacy permission plugins may struggle with the number of checks made.
-        This should only be used with modern permission plugins
-chunks:
-  auto-save-interval:
-    default: default
-    description: >-
-      Configures the world saving interval in ticks. Overrides
-      ticks-per.autosave in bukkit.yml for this world. By default it will use
-      the global ticks-per.autosave in bukkit.yml
-  delay-chunk-unloads-by:
-    vanilla: 0s
-    default: 10s
-    description: >-
-      Delays chunk unloads by the specified time. Formatted as a duration with a
-      single unit e.g. 10h or 25m. Supports d, h, m, and s.
-  entity-per-chunk-save-limit:
-    experience_orb:
-      default: "-1"
-      description: >-
-        Limits the number of experience_orb's that will be saved/loaded per
-        chunk. A value of -1 disables the limit for a specific entity.
-    <entity-type>:
-      default: amount
-      description: >-
-        Limits the number of any type of entity that will be saved/loaded per
-        chunk. A value of -1 disables the limit for a specific entity. **Any
-        entity may be added to the list**, beyond the enumerated defaults
-  fixed-chunk-inhabited-time:
-    default: "-1"
-    description: >-
-      If 0 or greater, set the chunk inhabited time to a fixed number. Fixed in
-      this instance means static or unchanging. This is **not** fixing a bug.
-      The timer is increased when chunks are kept loaded because of player
-      activity
-  flush-regions-on-save:
-    default: "false"
-    description: >-
-      Sets whether the server will flush chunks to disk when they are saved.
-      This may have a performance impact
-  max-auto-save-chunks-per-tick:
-    vanilla: "200"
-    default: "24"
-    description: >-
-      The maximum number of chunks the auto-save system will save in a single
-      tick
-  min-chunk-unload-count:
-    vanilla: "2147483647"
-    default: "50"
-    description: >-
-      The minimum number of eligible chunks to unload each tick.
-      The chunks will unload from world chunk map, and save to disk asynchronously.
-
-      See min-chunk-unload-fraction for more.
-      Increasing these takes more tick time on chunk unloading, but may help with
-      memory usage in specific scenarios.
-  min-chunk-unload-fraction:
-    default: "0.05"
-    description: >-
-      The minimum fraction of eligible chunks to unload each tick.
-
-      The final number of chunk unloads per tick is the maximum of
-      min-chunk-unload-count and eligible-chunks * min-chunk-unload-fraction.
-  prevent-moving-into-unloaded-chunks:
-    default: "false"
-    description: >-
-      Sets whether the server will prevent players from moving into unloaded
-      chunks or not
-collisions:
-  allow-player-cramming-damage:
-    vanilla: "true"
-    default: "false"
-    description: >-
-      Allows players to take damage from cramming when colliding with more
-      entities than set in the maxEntityCramming game rule
-  allow-vehicle-collisions:
-    default: "true"
-    description: >-
-      Whether vehicles should also be able to collide while only-players-collide
-      is enabled
-  fix-climbing-bypassing-cramming-rule:
-    default: "false"
-    description: >-
-      Sets whether climbing should bypass the entity cramming
-      limit(maxEntityCramming game rule). If set to true, climbing entities will
-      also be counted towards the entity cramming limit so that they can take
-      suffocation damage
-  max-entity-collisions:
-    vanilla: "2147483647"
-    default: "8"
-    description: >-
-      Instructs the server to stop processing collisions after this value is
-      reached
-  only-players-collide:
-    default: "false"
-    description: Only calculate collisions if a player is one of the two entities colliding
-command-blocks:
-  force-follow-perm-level:
-    default: "true"
-    description: "Require that command blocks meet both the Bukkit permission requirements
-      and the Vanilla permission level. Otherwise, only 1 of those is required."
-  permissions-level:
-    default: "2"
-    description: "Default Vanilla permission level for command blocks."
-  time-format-pattern:
-    default: "default"
-    description: "The time format to use in command block outputs, accepts any [](jd:java:java.time.format.DateTimeFormatter) pattern."
-entities:
-  armor-stands:
-    do-collision-entity-lookups:
-      default: "true"
-      description: Instructs armor stand entities to do entity collision checks
-    tick:
-      default: "true"
-      description: >-
-        Disable to prevent armor stands from ticking. Can improve performance
-        with many armor stands
-  behavior:
-    allow-spider-world-border-climbing:
-      default: "true"
-      description: >-
-        Whether spiders should be able to climb on the world border, as if it
-        were a regular wall.
-    baby-zombie-movement-modifier:
-      default: "0.5"
-      description: >-
-        Modifies the speed that baby zombies move at, where 0.5 is 50% faster
-        than the mob base speed, and -0.4 would be 40% slower
-    cooldown-failed-beehive-releases:
-      default: "true"
-      vanilla: "false"
-      description: Adds a cooldown to bees being released after a failed release, which can occur if the hive is blocked or it being night.
-    disable-chest-cat-detection:
-      default: "false"
-      description: Allows you to open chests even if they have a cat sitting on top of them
-    disable-creeper-lingering-effect:
-      default: "false"
-      description: Disables creepers randomly leaving behind a lingering area effect cloud
-    disable-player-crits:
-      default: "false"
-      description: >-
-        Instructs the server to disable critical hits in PvP, treating them as
-        normal hits instead
-    door-breaking-difficulty:
-      vindicator:
-        default: "[NORMAL, HARD]"
-        description: >-
-          A list of difficulties (PEACEFUL, EASY, NORMAL, HARD) at which vindicators will attempt to break doors.
-      <entity-type>:
-        default: "[HARD]"
-        description: >-
-          A list of difficulties (PEACEFUL, EASY, NORMAL, HARD) at which zombie-like entities
-          (husks, zombies, zombie villagers and zombified piglins) will attempt to break doors.
-    ender-dragons-death-always-places-dragon-egg:
-      default: "false"
-      description: Controls whether ender dragons should always drop dragon eggs on death
-    experience-merge-max-value:
-      default: "-1"
-      description: >-
-        Instructs the server to put a maximum value on experience orbs,
-        preventing them all from merging down into 1 single orb. A value of -1
-        instructs the server to use no max value, allowing them to merge down
-        into a single orb. This is especially noticeable when defeating boss
-        monsters
-    mobs-can-always-pick-up-loot:
-      skeletons:
-        default: "false"
-        description: >-
-          Instructs the server to allow skeletons to pick up loot. If set to
-          false, the probability that a skeleton picks up items depends on the
-          world's difficulty (Vanilla behavior)
-      zombies:
-        default: "false"
-        description: >-
-          Instructs the server to allow zombies to pick up loot. If set to
-          false, the probability that a zombie picks up items depends on the
-          world's difficulty (Vanilla behavior)
-    nerf-pigmen-from-nether-portals:
-      default: "false"
-      description: "Removes AI from pigmen spawned via nether portals "
-    only-merge-items-horizontally:
-      vanilla: "true"
-      default: "false"
-      description: >-
-        Prevents merging items that are not on the same y level, preventing potential
-        visual artifacts.
-    parrots-are-unaffected-by-player-movement:
-      default: "false"
-      description: >-
-        Makes parrots "sticky" so they do not fall off a player's shoulder when
-        they move. Use crouch to shake them off
-    phantoms-do-not-spawn-on-creative-players:
-      vanilla: "false"
-      default: "true"
-      description: "Disables spawning of phantoms on players in creative mode "
-    phantoms-only-attack-insomniacs:
-      vanilla: "false"
-      default: "true"
-      description: "Prevents phantoms from attacking players who have slept "
-    phantoms-spawn-attempt-max-seconds:
-      default: "119"
-      description: Sets the maximum number of seconds between phantom spawn attempts
-    phantoms-spawn-attempt-min-seconds:
-      default: "60"
-      description: Sets the minimum number of seconds between phantom spawn attempts
-    piglins-guard-chests:
-      default: "true"
-      description: If piglins should attempt to guard chests when angered
-    pillager-patrols:
-      disable:
-        default: "false"
-        description: Disables Pillager patrols and associated AI
-      spawn-chance:
-        default: "0.2"
-        description: Modify the spawn changes for patrols
-      spawn-delay:
-        ticks:
-          default: "12000"
-          description: Delay in ticks between spawn chance
-        per-player:
-          default: "false"
-          description: Sets the delay to be independent for each player
-      start:
-        day:
-          default: "5"
-          description: Days between raid spawns
-        per-player:
-          default: "false"
-          description: Sets the start to be independent for each player
-    player-insomnia-start-ticks:
-      default: "72000"
-      description: |
-        Number of ticks a player must stay awake before phantoms can start spawning.
-        Default (72000) is 3 Minecraft days, -1 disables phantom spawning.
-    should-remove-dragon:
-      default: "false"
-      description: Sets whether to remove the dragon if it exists without a portal
-    spawner-nerfed-mobs-should-jump:
-      default: "false"
-      description: >-
-        Determines if spawner nerfed mobs should attempt to float (jump) in
-        water
-    stuck-entity-poi-retry-delay:
-      default: "200"
-      vanilla: "disabled"
-      description: The delay before retrying POI acquisition when entity navigation is stuck. This will reduce pathfinding performance impact. Measured in ticks.
-    zombie-villager-infection-chance:
-      default: default
-      description: >-
-        Sets the chance for villager conversion to zombie villager. Set to
-        "default" for default behavior based on game difficulty. Set to 0.0 to
-        always have villagers die when killed by zombies. Set to 100.0 to always
-        convert villagers to zombie villagers
-    zombies-target-turtle-eggs:
-      default: "true"
-      description: >-
-        Sets whether zombies and zombified piglins should target turtle eggs.
-        Setting this to false may help with performance, as they won't search
-        for nearby eggs
-    inactive-mob-goal-selector-throttle-rate:
-      default: "disabled"
-      description: >-
-        If specified, this setting controls how often to tick inactive mobs' goal selectors.
-        Higher values reduce the performance impact of ticking mobs that are far away. Measured in ticks.
-  entities-target-with-follow-range:
-    default: "false"
-    description: "Sets whether the server should use follow range when targeting entities "
-  markers:
-    tick:
-      default: "true"
-      description: >-
-        Disable to prevent markers from ticking. This may affect how they behave
-        as passengers of other entities
-  mob-effects:
-    immune-to-wither-effect:
-      default: "true"
-      description: If the specified entity should be immune to the wither effect
-    spiders-immune-to-poison-effect:
-      default: "true"
-      description: If spiders should be immune to poison
-  sniffer:
-    boosted-hatch-time:
-      default: default
-      description: >-
-        The boosted hatch time, in ticks, a sniffer egg requires to hatch.
-        Boosted hatching occurs when planted on specific blocks.
-    hatch-time:
-      default: default
-      description: "The non-boosted hatch time, in ticks, a sniffer egg requires to hatch."
-  spawning:
-    all-chunks-are-slime-chunks:
-      default: "false"
-      description: >-
-        Instructs the server to treat all chunks like slime chunks, allowing
-        them to spawn in any chunk. This may actually decrease your chances of
-        running into a Slime as they now have a much larger potential spawn area
-    alt-item-despawn-rate:
-      enabled:
-        default: "false"
-        description: Determines if items will have different despawn rates
-      items:
-        cobblestone:
-          default: "300"
-          description: Sets a custom despawn rate for cobblestone of 300 ticks
-        <item-type>:
-          default: amount
-          description: >-
-            Determines how long each respective item despawns in ticks. The item
-            ids are the same as those used in the /give command. They can be
-            viewed by enabling advanced item tooltips in-game by pressing **F3 +
-            H**; the item id will appear at the bottom of the tooltip that
-            appears when you hover over an item
-    max-arrow-despawn-invulnerability:
-      vanilla: "disabled"
-      default: "200"
-      description: >-
-        Workaround for [MC-125757](https://mojira.dev/MC-125757), makes all arrows advance their despawn
-        timer as if they were stuck in the ground, after a delay (in ticks).
-    count-all-mobs-for-spawning:
-      vanilla: "true"
-      default: "false"
-      description: >-
-        Determines whether spawner mobs and other misc mobs are counted towards
-        the global mob limit
-    creative-arrow-despawn-rate:
-      default: default
-      description: >-
-        The rate, in ticks, at which arrows shot from players in creative mode
-        are despawned
-    despawn-range-shape:
-      default: ELLIPSOID
-      description: >-
-        The shape of the despawn range. Can be one of the following values:
-
-        - **ELLIPSOID**: The despawn range is an ellipsoid, with the horizontal
-        and vertical despawn ranges being separate. This is the default Minecraft
-        behavior.
-
-        - **CYLINDER**: The vertical despawn range is checked separately from
-        the horizontal despawn range, but the horizontal despawn range is a
-        circle.
-    despawn-ranges:
-      <mob_category>:
-        hard:
-          default: default
-          description: >-
-            The horizontal and vertical number of blocks away from a player in which each monster
-            type (set individually) will be forcibly despawned.
-        soft:
-          default: default
-          description: >-
-            The horizontal and vertical number of blocks away from a player in which each monster
-            type (set individually) will be randomly selected to be despawned.
-      <mob_category>_:
-        hard:
-          horizontal:
+schema-version: 1
+config-version: 33
+settings:
+  anticheat:
+    children:
+      anti-xray:
+        children:
+          enabled:
+            comment: Controls the on/off state for the Anti-Xray system.
+            default: false
+          engine-mode:
+            comment: |-
+              Sets the Anti-Xray engine mode. 1 replaces specified blocks (`hidden-blocks`) with other "fake" blocks, stone
+              (deepslate at y < 0), netherrack, or `end_stone` based on the dimension. In contrast, 2 will replace both
+              `hidden-blocks` and `replacement-blocks` with randomly generated `hidden-blocks`. Similarly to engine mode 2,
+              mode 3 will replace each chunk layer with a random block from the `hidden-blocks` list.
+            default: 1
+          hidden-blocks:
+            comment: |-
+              With `engine-mode: 1`, these blocks will be replaced by stone (deepslate at y < 0), netherrack, or
+              `end_stone`, based on the dimension. All types of air are ignored on this list.
+              With `engine-mode: 2`, these blocks will be randomly placed in the world, replacing both `hidden-blocks` and
+              `replacement-blocks`. Tile entities, such as chests or spawners, are not allowed on this list. Individual
+              blocks may be added multiple times, increasing their chance of being placed.
+              `engine-mode: 3` is very similar to 2, but these blocks will be randomly placed where each vertical chunk
+              layer will take the same block from the list.
+            default:
+              - copper_ore
+              - deepslate_copper_ore
+              - raw_copper_block
+              - gold_ore
+              - deepslate_gold_ore
+              - iron_ore
+              - deepslate_iron_ore
+              - raw_iron_block
+              - coal_ore
+              - deepslate_coal_ore
+              - lapis_ore
+              - deepslate_lapis_ore
+              - mossy_cobblestone
+              - obsidian
+              - chest
+              - diamond_ore
+              - deepslate_diamond_ore
+              - redstone_ore
+              - deepslate_redstone_ore
+              - clay
+              - emerald_ore
+              - deepslate_emerald_ore
+              - ender_chest
+          lava-obscures:
+            comment: |-
+              Whether to obfuscate blocks touching lava. Does not work well with non-stone-like ore textures. This is
+              because lava, while being mostly opaque, does not cover blocks fully at the surface.
+            default: false
+          max-block-height:
+            comment: |-
+              Sets the maximum height (y coordinate, starting from the bottom of the world) to which anti-xray will operate.
+              Only integer multiples of 16 are accepted. All other values will be rounded down. The Minecraft Wiki page
+              about Ore (https://minecraft.wiki/w/Ore) may be helpful in determining the best value for you.
+            default: 64
+          replacement-blocks:
+            comment: |-
+              With `engine-mode: 1`, replacement blocks are not used. Changing this list will have no effect.
+              With `engine-mode: 2`, both `replacement-blocks` and `hidden-blocks` are randomly replaced by `hidden-blocks`.
+              While tile entities are ignored in the `hidden-blocks` list, they may be added to the `replacement-blocks`
+              list. All types of air blocks are ignored here.
+              With `engine-mode: 3`, the behavior is the same as `engine-mode: 2`, but the `replacement-blocks` list is used
+              to determine which blocks are used for each vertical chunk layer.
+            default:
+              - stone
+              - oak_planks
+              - deepslate
+          update-radius:
+            comment: |-
+              Radius for block updates which will be sent containing real block data when the client interacts with a block.
+              Only values 0, 1, and 2 are accepted. Values smaller than 0 will be rounded up to 0, while values larger than
+              2 will be rounded down to 2. 0 is only designed for testing purposes. Do not use it in production.
+            default: 2
+          use-permission:
+            comment: |-
+              Whether to allow players with the `paper.antixray.bypass` permission to bypass anti-xray. Checking this
+              permission is disabled by default as legacy permission plugins may struggle with the number of checks made.
+              This should only be used with modern permission plugins.
+            default: false
+  chunks:
+    children:
+      auto-save-interval:
+        comment: Ticks between saves of this world. Set to 0 or below to disable automatic saving.
+        default: 6000
+      delay-chunk-unloads-by:
+        comment: |-
+          Delays chunk unloads by the specified time. Formatted as a duration with a single unit e.g. `10h` or `25m`.
+          Supports `d`, `h`, `m`, and `s`.
+        default: 10s
+        vanilla: 0s
+      entity-per-chunk-save-limit:
+        comment: |-
+          Limits the number of entities of each listed type that are saved and loaded per chunk. A value of -1 disables
+          the limit for that type.
+          **Any entity type may be added**, beyond the listed defaults.
+        children:
+          arrow:
+            default: -1
+          ender_pearl:
+            default: -1
+          experience_orb:
+            default: -1
+          fireball:
+            default: -1
+          small_fireball:
+            default: -1
+          snowball:
+            default: -1
+      fixed-chunk-inhabited-time:
+        comment: |-
+          If 0 or greater, set the chunk inhabited time to a fixed number. Fixed in this instance means static or
+          unchanging. This is **not** fixing a bug. The timer is increased when chunks are kept loaded because of player
+          activity.
+        default: -1
+      flush-regions-on-save:
+        comment: Sets whether the server will flush chunks to disk when they are saved. This may have a performance impact.
+        default: false
+      max-auto-save-chunks-per-tick:
+        comment: The maximum number of chunks the auto-save system will save in a single tick.
+        default: 24
+        vanilla: 200
+      min-chunk-unload-count:
+        comment: |-
+          The minimum number of eligible chunks to unload each tick. The chunks will unload from world chunk map, and
+          save to disk asynchronously.
+          See `min-chunk-unload-fraction` for more. Increasing these takes more tick time on chunk unloading, but may
+          help with memory usage in specific scenarios.
+        default: 50
+        vanilla: 2147483647
+      min-chunk-unload-fraction:
+        comment: |-
+          The minimum fraction of eligible chunks to unload each tick.
+          The final number of chunk unloads per tick is the maximum of `min-chunk-unload-count` and
+          `eligible-chunks * min-chunk-unload-fraction`.
+        default: 0.05
+      prevent-moving-into-unloaded-chunks:
+        comment: Sets whether the server will prevent players from moving into unloaded chunks or not.
+        default: false
+      simulation-distance:
+        comment: Per-world simulation distance. Defaults to the `server.properties` value.
+        default: default
+      unload-frozen-chunks:
+        comment: Experimental option that controls whether chunks can unload while ticks are frozen via `/tick freeze`.
+        default: false
+      view-distance:
+        comment: Per-world view distance. Defaults to the `server.properties` value.
+        default: default
+  collisions:
+    children:
+      allow-player-cramming-damage:
+        comment: |-
+          Allows players to take damage from cramming when colliding with more entities than set in the
+          `max_entity_cramming` game rule.
+        default: false
+        vanilla: true
+      allow-vehicle-collisions:
+        comment: Whether vehicles should also be able to collide while `only-players-collide` is enabled.
+        default: true
+      fix-climbing-bypassing-cramming-rule:
+        comment: |-
+          Sets whether climbing should bypass the entity cramming limit (`max_entity_cramming` game rule). If set to
+          `true`, climbing entities will also be counted towards the entity cramming limit so that they can take
+          suffocation damage.
+        default: false
+      max-entity-collisions:
+        comment: Instructs the server to stop processing collisions after this value is reached.
+        default: 8
+        vanilla: 2147483647
+      only-players-collide:
+        comment: Only calculate collisions if a player is one of the two entities colliding.
+        default: false
+  command-blocks:
+    children:
+      force-follow-perm-level:
+        comment: |-
+          Require that command blocks meet both the Bukkit permission requirements and the Vanilla permission level.
+          Otherwise, only 1 of those is required.
+        default: true
+      permissions-level:
+        comment: Default Vanilla permission level for command blocks.
+        default: 2
+      time-format-pattern:
+        comment: |-
+          The time format to use in command block outputs, accepts any `DateTimeFormatter` pattern.
+          See https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html.
+        default: default
+  entities:
+    children:
+      activation-range:
+        comment: The distance, in blocks, at which entities of each category are ticked. Entities outside it are mostly frozen.
+        children:
+          animals:
+            default: 32
+            vanilla: 0
+          flying-monsters:
+            default: 32
+            vanilla: 0
+          ignore-spectators:
+            comment: Whether spectators are ignored, so that they do not activate entities within range.
+            default: false
+          misc:
+            comment: |-
+              The activation range for miscellaneous entities, including dropped items. Outside of this range, items moving
+              through water streams may appear to visually lag, rubber-band, or move backward.
+            default: 16
+            vanilla: 0
+          monsters:
+            default: 32
+            vanilla: 0
+          raiders:
+            default: 64
+            vanilla: 0
+          tick-inactive-villagers:
+            comment: Whether to keep ticking villagers that are outside of their activation range.
+            default: true
+          villagers:
+            default: 32
+            vanilla: 0
+          villagers-active-for-panic:
+            comment: Whether villagers stay active while panicking.
+            default: true
+          villagers-work-immunity-after:
+            comment: The time in ticks a villager has to be inactive and working to be woken up.
+            default: 100
+          villagers-work-immunity-for:
+            comment: How long a villager should be woken up for, in ticks, after `villagers-work-immunity-after`.
+            default: 20
+          wake-up-inactive:
+            comment: Periodically wakes a limited number of deactivated entities so they do not stay frozen forever.
+            children:
+              animals-every:
+                comment: |-
+                  How often an inactive animal outside of range will be woken up, in ticks. This is a minimum due to being
+                  limited to `animals-max-per-tick`.
+                default: 1200
+              animals-for:
+                comment: How long to wake an inactive animal up for, in ticks.
+                default: 100
+              animals-max-per-tick:
+                comment: A limit of how many inactive animals can be woken up on the same tick.
+                default: 4
+              flying-monsters-every:
+                comment: |-
+                  How often an inactive flying monster outside of range will be woken up, in ticks. This is a minimum due to
+                  being limited to `flying-monsters-max-per-tick`.
+                default: 200
+              flying-monsters-for:
+                comment: How long to wake an inactive flying monster up for, in ticks.
+                default: 100
+              flying-monsters-max-per-tick:
+                comment: A limit of how many inactive flying monsters can be woken up on the same tick.
+                default: 8
+              monsters-every:
+                comment: |-
+                  How often an inactive monster outside of range will be woken up, in ticks. This is a minimum due to being
+                  limited to `monsters-max-per-tick`.
+                default: 400
+              monsters-for:
+                comment: How long to wake an inactive monster up for, in ticks.
+                default: 100
+              monsters-max-per-tick:
+                comment: A limit of how many inactive monsters can be woken up on the same tick.
+                default: 8
+              villagers-every:
+                comment: |-
+                  How often an inactive villager outside of range will be woken up, in ticks. This is a minimum due to being
+                  limited to `villagers-max-per-tick`.
+                default: 600
+              villagers-for:
+                comment: How long to wake an inactive villager up for, in ticks.
+                default: 100
+              villagers-max-per-tick:
+                comment: A limit of how many inactive villagers can be woken up on the same tick.
+                default: 4
+          water:
+            default: 16
+            vanilla: 0
+      armor-stands:
+        children:
+          do-collision-entity-lookups:
+            comment: Instructs armor stand entities to do entity collision checks.
+            default: true
+          tick:
+            comment: Disable to prevent armor stands from ticking. Can improve performance with many armor stands.
+            default: true
+      behavior:
+        children:
+          allow-spider-world-border-climbing:
+            comment: Whether spiders should be able to climb on the world border, as if it were a regular wall.
+            default: true
+          baby-zombie-movement-modifier:
+            comment: |-
+              Modifies the speed that baby zombies move at, where 0.5 is 50% faster than the mob base speed, and -0.4 would
+              be 40% slower.
+            default: 0.5
+          cooldown-failed-beehive-releases:
+            comment: Adds a cooldown to bees being released after a failed release, which can occur if the hive is blocked or it being night.
+            default: true
+            vanilla: false
+          disable-chest-cat-detection:
+            comment: Allows you to open chests even if they have a cat sitting on top of them.
+            default: false
+          disable-creeper-lingering-effect:
+            comment: Disables creepers randomly leaving behind a lingering area effect cloud.
+            default: false
+          disable-player-crits:
+            comment: Instructs the server to disable critical hits in PvP, treating them as normal hits instead.
+            default: false
+          door-breaking-difficulty:
+            comment: |-
+              The difficulties (`PEACEFUL`, `EASY`, `NORMAL`, `HARD`) at which each listed entity type attempts to break
+              doors. Applies to vindicators and zombie-like entities (husks, zombies, zombie villagers and zombified
+              piglins).
+            children:
+              husk:
+                default:
+                  - HARD
+              vindicator:
+                default:
+                  - NORMAL
+                  - HARD
+              zombie:
+                default:
+                  - HARD
+              zombie_villager:
+                default:
+                  - HARD
+              zombified_piglin:
+                default:
+                  - HARD
+          ender-dragons-death-always-places-dragon-egg:
+            comment: Controls whether ender dragons should always drop dragon eggs on death.
+            default: false
+          experience-merge-max-value:
+            comment: |-
+              Instructs the server to put a maximum value on experience orbs, preventing them all from merging down into 1
+              single orb. A value of -1 instructs the server to use no max value, allowing them to merge down into a single
+              orb. This is especially noticeable when defeating boss monsters.
+            default: -1
+          inactive-mob-goal-selector-throttle-rate:
+            comment: If specified, this setting controls how often to tick inactive mobs' goal selectors. Higher values reduce the performance impact of
+              ticking mobs that are far away. Measured in ticks.
+            default: disabled
+          merge-radius:
+            comment: The radius, in blocks, within which dropped items and experience orbs merge.
+            children:
+              experience:
+                comment: |-
+                  The range, in blocks, that experience orbs combine at when they spawn. This behavior is not present in Vanilla
+                  and doesn't impact the usual merge range once spawned. Set to 0 or less to disable.
+                default: -1.0
+              item:
+                comment: The range, in blocks, that items combine within.
+                default: 0.5
+          mobs-can-always-pick-up-loot:
+            children:
+              skeletons:
+                comment: |-
+                  Instructs the server to allow skeletons to pick up loot. If set to `false`, the probability that a skeleton
+                  picks up items depends on the world's difficulty (Vanilla behavior).
+                default: false
+              zombies:
+                comment: |-
+                  Instructs the server to allow zombies to pick up loot. If set to `false`, the probability that a zombie picks
+                  up items depends on the world's difficulty (Vanilla behavior).
+                default: false
+          only-merge-items-horizontally:
+            comment: Prevents merging items that are not on the same y level, preventing potential visual artifacts.
+            default: false
+            vanilla: true
+          parrots-are-unaffected-by-player-movement:
+            comment: |-
+              Makes parrots "sticky" so they do not fall off a player's shoulder when they move. Use crouch to shake them
+              off.
+            default: false
+          phantoms-do-not-spawn-on-creative-players:
+            comment: Disables spawning of phantoms on players in creative mode.
+            default: true
+            vanilla: false
+          phantoms-only-attack-insomniacs:
+            comment: Prevents phantoms from attacking players who have slept.
+            default: true
+            vanilla: false
+          phantoms-spawn-attempt-max-seconds:
+            comment: Sets the maximum number of seconds between phantom spawn attempts.
+            default: 119
+          phantoms-spawn-attempt-min-seconds:
+            comment: Sets the minimum number of seconds between phantom spawn attempts.
+            default: 60
+          piglins-guard-chests:
+            comment: If piglins should attempt to guard chests when angered.
+            default: true
+          pillager-patrols:
+            children:
+              disable:
+                comment: Disables Pillager patrols and associated AI.
+                default: false
+              spawn-chance:
+                comment: Modifies the spawn chance for patrols.
+                default: 0.2
+              spawn-delay:
+                children:
+                  per-player:
+                    comment: Sets the delay to be independent for each player.
+                    default: false
+                  ticks:
+                    comment: Delay in ticks between patrol spawn attempts.
+                    default: 12000
+              start:
+                children:
+                  day:
+                    comment: The day from which patrols can start to spawn.
+                    default: 5
+                  per-player:
+                    comment: Sets the start to be independent for each player.
+                    default: false
+          player-insomnia-start-ticks:
+            comment: |-
+              Number of ticks a player must stay awake before phantoms can start spawning.
+              Default (72000) is 3 Minecraft days, -1 disables phantom spawning.
+            default: 72000
+          should-remove-dragon:
+            comment: Sets whether to remove the dragon if it exists without a portal.
+            default: false
+          stuck-entity-poi-retry-delay:
+            comment: The delay before retrying POI acquisition when entity navigation is stuck. This will reduce pathfinding performance impact. Measured
+              in ticks.
+            default: 200
+            vanilla: disabled
+          zombie-aggressive-towards-villager:
+            comment: Whether zombies try to seek out and attack villagers.
+            default: true
+          zombie-villager-infection-chance:
+            comment: |-
+              Sets the chance for villager conversion to zombie villager. Set to `default` for default behavior based on
+              game difficulty. Set to 0.0 to always have villagers die when killed by zombies. Set to 100.0 to always
+              convert villagers to zombie villagers.
             default: default
-            description: >-
-              The horizontal number of blocks away from a player in which each entity type
-              (set individually) will be forcibly despawned.
-          vertical:
+          zombies-target-turtle-eggs:
+            comment: |-
+              Sets whether zombies and zombified piglins should target turtle eggs. Setting this to `false` may help with
+              performance, as they won't search for nearby eggs.
+            default: true
+      markers:
+        children:
+          tick:
+            comment: Disable to prevent markers from ticking. This may affect how they behave as passengers of other entities.
+            default: true
+      mob-effects:
+        children:
+          immune-to-wither-effect:
+            children:
+              wither:
+                comment: If withers should be immune to the wither effect.
+                default: true
+              wither-skeleton:
+                comment: If wither skeletons should be immune to the wither effect.
+                default: true
+          spiders-immune-to-poison-effect:
+            comment: If spiders should be immune to poison.
+            default: true
+      sniffer:
+        children:
+          boosted-hatch-time:
+            comment: |-
+              The boosted hatch time, in ticks, a sniffer egg requires to hatch. Boosted hatching occurs when planted on
+              specific blocks.
             default: default
-            description: >-
-              The vertical number of blocks away from a player in which each entity type
-              (set individually) will be forcibly despawned.
-        soft:
-          horizontal:
+          hatch-time:
+            comment: The non-boosted hatch time, in ticks, a sniffer egg requires to hatch.
             default: default
-            description: >-
-              The horizontal number of blocks away from a player in which each entity type
-              (set individually) will be randomly selected to be despawned.
-          vertical:
+      spawning:
+        children:
+          all-chunks-are-slime-chunks:
+            comment: |-
+              Instructs the server to treat all chunks like slime chunks, allowing them to spawn in any chunk. This may
+              actually decrease your chances of running into a Slime as they now have a much larger potential spawn area.
+            default: false
+          alt-item-despawn-rate:
+            children:
+              enabled:
+                comment: Determines if items will have different despawn rates.
+                default: false
+              items:
+                comment: |-
+                  The time, in ticks, after which each listed item despawns. The item ids are the same as those used in the
+                  `/give` command.
+                  They can be viewed in-game by enabling advanced item tooltips with `F3 + H`; the id is shown at the bottom of
+                  an item's tooltip.
+                children:
+                  cobblestone:
+                    default: 300
+          arrow-despawn-rate:
+            comment: Ticks before a stuck arrow despawns.
+            default: 1200
+          count-all-mobs-for-spawning:
+            comment: Determines whether spawner mobs and other misc mobs are counted towards the global mob limit.
+            default: false
+            vanilla: true
+          creative-arrow-despawn-rate:
+            comment: The rate, in ticks, at which arrows shot from players in creative mode are despawned.
             default: default
-            description: >-
-              The vertical number of blocks away from a player in which each entity type
-              (set individually) will be randomly selected to be despawned.
-    despawn-time:
-      <entity-type>:
-        default: "disabled"
-        description: >-
-          A server-introduced despawn time after which the entity is forcefully despawned.
-          If disabled or not specified, the entity will simply despawn according to Vanilla rules.
-    disable-mob-spawner-spawn-egg-transformation:
-      default: "false"
-      description: >-
-        Whether to block players from changing the type of mob spawners with a
-        spawn egg
-    duplicate-uuid:
-      mode:
-        vanilla: "NOTHING"
-        default: SAFE_REGEN
-        description: >-
-          Specifies the method the server uses to resolve entities with
-          duplicate UUIDs. This can be one of the following values:
+          despawn-range-shape:
+            comment: |-
+              The shape of the despawn range. Can be one of the following values:
+              - `ELLIPSOID`: The despawn range is an ellipsoid, with the horizontal and vertical despawn ranges being
+                separate. This is the default Minecraft behavior.
+              - `CYLINDER`: The vertical despawn range is checked separately from the horizontal despawn range, but the
+                horizontal despawn range is a circle.
+            default: ELLIPSOID
+          despawn-ranges:
+            comment: |-
+              The number of blocks away from a player at which mobs of each category despawn.
+              - `soft`: mobs further away are randomly selected to be despawned.
+              - `hard`: mobs further away are forcibly despawned.
 
-          - **SAFE_REGEN**: Regenerate a UUID for the entity, or delete it if
-          they are close.
-
-          - **DELETE**: Delete the entity.
-
-          - **NOTHING**: Does nothing, not printing logs.
-
-          - **WARN**: Does nothing, printing logs
-      safe-regen-delete-range:
-        default: "32"
-        description: >-
-          If multiple entities with duplicate UUIDs are within this many blocks,
-          saferegen will delete all but 1 of them
-    filter-bad-tile-entity-nbt-from-falling-blocks:
-      vanilla: "false"
-      default: "true"
-      description: >-
-        Instructs the server to remove certain NBT data from falling blocks.
-        **Note**: Some adventure maps may require this to be turned off to
-        function correctly, but we do not recommend turning it off on a public
-        server
-    filtered-entity-tag-nbt-paths:
-      vanilla: "[]"
-      default: "[Pos, Motion, sleeping_pos]"
-      description: >-
-        A list of NBT tags that will be removed from the "entity_data" component on items
-        which spawn entities. The format of these strings follows the same
-        format used to select NBT tags in Vanilla commands. If the spawning was
-        directly caused by a player and the player has the minecraft.nbt.place
-        permission, the filter list will be ignored. The defaults are set to
-        prevent entities from spawning or moving to a place other than the
-        location they were placed. For example, if Pos wasn't included, a spawn
-        egg could place an entity at any location. **Note**: Some adventure maps
-        may require this to be an empty list to function correctly, but we do
-        not recommend turning it off on a public server
-    iron-golems-can-spawn-in-air:
-      default: "false"
-      description: >-
-        Sets whether iron golems can spawn in the air. Iron farms may break
-        depending on this setting
-    monster-spawn-max-light-level:
-      default: default
-      description: >-
-        When set to "default", the Vanilla default will be used (=0). Set to 15
-        or greater to revert to pre-1.18 behavior
-    non-player-arrow-despawn-rate:
-      default: default
-      description: >-
-        The rate, in ticks, at which arrows shot from non-player entities are
-        despawned. The default value instructs the server to use the same
-        default arrow despawn rate from spigot.yml that is used for all arrows
-    per-player-mob-spawns:
-      vanilla: "false"
-      default: "true"
-      description: >-
-        Determines whether the mob limit (in bukkit.yml) is counted per player
-        or for the entire server. Enabling this setting results in roughly the
-        same number of mobs, but with a more even distribution that prevents one
-        player from using the entire mob cap and provides a more single-player
-        like experience
-    scan-for-legacy-ender-dragon:
-      default: "true"
-      description: >-
-        Determines if the server attempts to start the ender dragon fight.
-        Setting this to false will make the ender dragon not spawn in the end,
-        even with a new world
-    skeleton-horse-thunder-spawn-chance:
-      default: default
-      description: >-
-        Sets the chance that a "Skeleton Trap" (4 skeleton horsemen) will spawn
-        in a thunderstorm. Takes a double between 0 and 1, where 0 is 0% chance
-    slime-spawn-height:
-      slime-chunk:
-        maximum:
-          default: "40"
-          description: Sets the maximum Y position for natural Slime spawn in Slime Chunks
-      surface-biome:
-        minimum:
-          default: "50"
-          description: >-
-            Sets the minimum Y position for natural Slime spawn in Surface
-            Biomes
-        maximum:
-          default: "70"
-          description: >-
-            Sets the maximum Y position for natural Slime spawn in Surface
-            Biomes
-    spawn-limits:
-      ambient:
-        default: "-1"
-        description: >-
-          The constant used to determine how many ambient mobs will be naturally
-          spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_ambient),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-      axolotls:
-        default: "-1"
-        description: >-
-          The constant used to determine how many axolotls will be naturally
-          spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_axolotls),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-      creature:
-        default: "-1"
-        description: >-
-          The constant used to determine how many animals will be naturally
-          spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_animals),
-          except that it can be configured per world, and the name.
-
-          A value of -1 will use the value in bukkit.yml
-      monster:
-        default: "-1"
-        description: >-
-          The constant used to determine how many monsters will be naturally
-          spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_monsters),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-      underground_water_creature:
-        default: "-1"
-        description: >-
-          The constant used to determine how many underground water creatures
-          will be naturally spawned per world. This is identical to the value
-          set in [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_water_underground_creature),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-      water_ambient:
-        default: "-1"
-        description: >-
-          The constant used to determine how many water ambient mobs will be
-          naturally spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_water_ambient),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-      water_creature:
-        default: "-1"
-        description: >-
-          The constant used to determine how many water animals will be
-          naturally spawned per world. This is identical to the value set in
-          [bukkit.yml](/paper/reference/bukkit-configuration#spawn_limits_water_animals),
-          except that it can be configured per world.
-
-          A value of -1 will use the value in bukkit.yml
-    ticks-per-spawn:
-      ambient:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn ambient mobs (bats).
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_ambient_spawns).
-      axolotls:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn axolotls.
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_axolotl_spawns).
-      creature:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn passive creatures (animals).
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_animal_spawns).
-      monster:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn hostile monsters.
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_monster_spawns).
-      underground_water_creature:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn underground water creatures (glow squid).
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_water_underground_creature_spawns).
-      water_ambient:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn ambient water mobs (tropical fish).
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_water_ambient_spawns).
-      water_creature:
-        default: "-1"
-        description: |
-          Determines how many ticks there are between attempts to spawn water creatures (squid, dolphins).
-          Default (-1) uses
-          [bukkit.yml spawn rate](/paper/reference/bukkit-configuration#ticks_per_water_spawns).
-    wandering-trader:
-      spawn-chance-failure-increment:
-        default: "25"
-        description: >-
-          How much the spawn chance will be increased on every failed wandering
-          trader spawn
-      spawn-chance-max:
-        default: "75"
-        description: The maximum chance that a wandering trader will be spawned
-      spawn-chance-min:
-        default: "25"
-        description: The minimum chance that a wandering trader will be spawned
-      spawn-day-length:
-        default: "24000"
-        description: Time between wandering trader spawn attempts in ticks
-      spawn-minute-length:
-        default: "1200"
-        description: The length of the wandering trader spawn minute in ticks
-    wateranimal-spawn-height:
+              Both take a single value that is used horizontally and vertically, or separate horizontal and vertical values.
+            children:
+              ambient:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              axolotls:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              creature:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              misc:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              monster:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              underground_water_creature:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              water_ambient:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+              water_creature:
+                children:
+                  hard:
+                    default: default
+                  soft:
+                    default: default
+          despawn-time:
+            comment: |-
+              A server-introduced despawn time after which entities of the listed types are forcefully despawned.
+              If disabled or not specified, the entity despawns according to Vanilla rules.
+            children:
+              llama_spit:
+                default: disabled
+              snowball:
+                default: disabled
+          disable-mob-spawner-spawn-egg-transformation:
+            comment: Whether to block players from changing the type of mob spawners with a spawn egg.
+            default: false
+          duplicate-uuid:
+            children:
+              mode:
+                comment: |-
+                  Specifies the method the server uses to resolve entities with duplicate UUIDs. This can be one of the
+                  following values:
+                  - `SAFE_REGEN`: Regenerate a UUID for the entity, or delete it if they are close.
+                  - `DELETE`: Delete the entity.
+                  - `NOTHING`: Does nothing, not printing logs.
+                  - `WARN`: Does nothing, printing logs.
+                default: SAFE_REGEN
+                vanilla: NOTHING
+              safe-regen-delete-range:
+                comment: |-
+                  If multiple entities with duplicate UUIDs are within this many blocks, `SAFE_REGEN` will delete all but 1 of
+                  them.
+                default: 32
+          filter-bad-tile-entity-nbt-from-falling-blocks:
+            comment: |-
+              Instructs the server to remove certain NBT data from falling blocks. **Note**: Some adventure maps may require
+              this to be turned off to function correctly, but we do not recommend turning it off on a public server.
+            default: true
+            vanilla: false
+          filtered-entity-tag-nbt-paths:
+            comment: |-
+              A list of NBT tags that will be removed from the `entity_data` component on items which spawn entities. The
+              format of these strings follows the same format used to select NBT tags in Vanilla commands. If the spawning
+              was directly caused by a player and the player has the `minecraft.nbt.place` permission, the filter list will
+              be ignored. The defaults are set to prevent entities from spawning or moving to a place other than the
+              location they were placed. For example, if `Pos` wasn't included, a spawn egg could place an entity at any
+              location.
+              **Note**: Some adventure maps may require this to be an empty list to function correctly, but we do not
+              recommend turning it off on a public server.
+            default:
+              - Pos
+              - Motion
+              - sleeping_pos
+            vanilla: []
+          iron-golems-can-spawn-in-air:
+            comment: Sets whether iron golems can spawn in the air. Iron farms may break depending on this setting.
+            default: false
+          item-despawn-rate:
+            comment: Ticks before a dropped item despawns. Per-item rates are set in `alt-item-despawn-rate`.
+            default: 6000
+          max-arrow-despawn-invulnerability:
+            comment: |-
+              Workaround for MC-125757 (https://mojira.dev/MC-125757). Makes all arrows advance their despawn timer as if
+              they were stuck in the ground, after a delay (in ticks).
+            default: 200
+            vanilla: disabled
+          mob-spawn-range:
+            comment: The radius around a player, in chunks, that mobs may naturally spawn in.
+            default: 8
+          monster-spawn-max-light-level:
+            comment: |-
+              When set to `default`, the Vanilla default will be used (=0). Set to 15 or greater to revert to pre-1.18
+              behavior.
+            default: default
+          non-player-arrow-despawn-rate:
+            comment: |-
+              The rate, in ticks, at which arrows shot from non-player entities are despawned. The default value uses
+              `arrow-despawn-rate`.
+            default: default
+          per-player-mob-spawns:
+            comment: |-
+              Determines whether the mob limit (`spawn-limits`) is counted per player or for the entire server. Enabling
+              this setting results in roughly the same number of mobs, but with a more even distribution that prevents one
+              player from using the entire mob cap and provides a more single-player like experience.
+            default: true
+            vanilla: false
+          portal-zombified-piglins:
+            comment: Zombified piglins spawned by nether portals.
+            children:
+              enabled:
+                comment: |-
+                  Whether to allow zombified piglins to spawn inside nether portals. This setting does not affect portal travel
+                  for any mobs.
+                default: true
+              nerf:
+                comment: Spawn them without AI.
+                default: false
+          scan-for-legacy-ender-dragon:
+            comment: |-
+              Determines if the server attempts to start the ender dragon fight. Setting this to `false` will make the ender
+              dragon not spawn in the end, even with a new world.
+            default: true
+          skeleton-horse-thunder-spawn-chance:
+            comment: |-
+              Sets the chance that a "Skeleton Trap" (4 skeleton horsemen) will spawn in a thunderstorm. Takes a double
+              between 0 and 1, where 0 is 0% chance.
+            default: default
+          slime-chunk-seed:
+            comment: The seed used to decide which chunks are slime chunks. Set to `default` to use the Vanilla value.
+            default: default
+          slime-spawn-height:
+            children:
+              slime-chunk:
+                children:
+                  maximum:
+                    comment: Sets the maximum Y position for natural Slime spawn in Slime Chunks.
+                    default: 40.0
+              surface-biome:
+                children:
+                  maximum:
+                    comment: Sets the maximum Y position for natural Slime spawn in Surface Biomes.
+                    default: 70.0
+                  minimum:
+                    comment: Sets the minimum Y position for natural Slime spawn in Surface Biomes.
+                    default: 50.0
+          spawn-limits:
+            comment: The constant used to determine how many mobs of each category are naturally spawned per world.
+            children:
+              ambient:
+                default: 15
+              axolotls:
+                default: 5
+              creature:
+                default: 10
+              monster:
+                default: 70
+              underground_water_creature:
+                default: 5
+              water_ambient:
+                default: 20
+              water_creature:
+                default: 5
+          spawner-mobs:
+            comment: Mobs spawned by monster spawners.
+            children:
+              nerf:
+                comment: Spawn them without AI.
+                default: false
+              nerfed-should-jump:
+                comment: Whether nerfed mobs still jump and float in water.
+                default: false
+          ticks-per-spawn:
+            comment: |-
+              How many ticks there are between attempts to spawn mobs of each category:
+              `ambient` (bats), `axolotls`, `creature` (animals), `monster` (hostile monsters), `underground_water_creature`
+              (glow squid), `water_ambient` (tropical fish) and `water_creature` (squid, dolphins).
+            children:
+              ambient:
+                default: 1
+              axolotls:
+                default: 1
+              creature:
+                default: 400
+              monster:
+                default: 1
+              underground_water_creature:
+                default: 1
+              water_ambient:
+                default: 1
+              water_creature:
+                default: 1
+          trident-despawn-rate:
+            comment: Ticks before a stuck trident despawns. Defaults to the arrow despawn rate.
+            default: default
+          wandering-trader:
+            children:
+              spawn-chance-failure-increment:
+                comment: How much the spawn chance will be increased on every failed wandering trader spawn.
+                default: 25
+              spawn-chance-max:
+                comment: The maximum chance that a wandering trader will be spawned.
+                default: 75
+              spawn-chance-min:
+                comment: The minimum chance that a wandering trader will be spawned.
+                default: 25
+              spawn-day-length:
+                comment: Time between wandering trader spawn attempts in ticks.
+                default: 24000
+              spawn-minute-length:
+                comment: The length of the wandering trader spawn minute in ticks.
+                default: 1200
+          wateranimal-spawn-height:
+            children:
+              maximum:
+                comment: |-
+                  The maximum height at which water animals will spawn. **Note**: The default value defers to Minecraft's
+                  default setting, which as of 1.12 is the sea level of the world (usually Y: 64).
+                default: default
+              minimum:
+                comment: |-
+                  The minimum height at which water animals will spawn. **Note**: The default value defers to Minecraft's
+                  default setting, which as of 1.12 is the sea level of the world (usually Y: 64).
+                default: default
+      tracking-range:
+        comment: |-
+          The horizontal distance, in blocks, at which entities of each category are sent to players.
+          Scaled by `entity-broadcast-range-percentage` in `server.properties`.
+        children:
+          animal:
+            default: 96
+          display:
+            default: 128
+          misc:
+            default: 96
+          monster:
+            default: 96
+          other:
+            default: 64
+          player:
+            default: 128
+      tracking-range-y:
+        children:
+          animal:
+            comment: Controls how far vertically in blocks animals are tracked (sent to) the player.
+            default: default
+          display:
+            comment: Controls how far vertically in blocks display entities are tracked (sent to) the player.
+            default: default
+          enabled:
+            comment: Enables separate ranges for tracking ranges in the vertical (Y) direction.
+            default: false
+          misc:
+            comment: Controls how far vertically in blocks miscellaneous are tracked (sent to) the player.
+            default: default
+          monster:
+            comment: Controls how far vertically in blocks monsters are tracked (sent to) the player.
+            default: default
+          other:
+            comment: Controls how far vertically in blocks other entities are tracked (sent to) the player.
+            default: default
+          player:
+            comment: Controls how far vertically in blocks players are tracked (sent to) the player.
+            default: default
+  environment:
+    children:
+      disable-explosion-knockback:
+        comment: Instructs the server to completely block any knockback that occurs as a result of an explosion.
+        default: false
+      disable-ice-and-snow:
+        comment: Disables ice and snow formation. This also causes cauldrons to no longer be filled by rain or snow.
+        default: false
+      disable-thunder:
+        comment: Disables thunderstorms.
+        default: false
+      fire-tick-delay:
+        comment: Sets the minimum delay between fire ticks.
+        default: 30
+      fix-missing-tree-snow:
+        comment: Fixes MC-119599 (https://mojira.dev/MC-119599). Vanilla places snow on a chunk while generating that chunk's features, so tree parts that
+          neighboring chunks generate into it afterwards are left without snow, causing snowless patches of leaves with straight edges at chunk borders.
+          Vanilla also only places snow on the top block of each column, so lower leaf layers and the ground under leaves never get snow. When enabled,
+          snow is placed again as neighboring chunks generate their features, including on lower leaf layers and the ground under leaves. This changes world
+          generation and only affects newly generated chunks.
+        default: false
+      frosted-ice:
+        children:
+          delay:
+            children:
+              max:
+                comment: Maximum RNG value to apply frosted-ice effects at.
+                default: 40
+              min:
+                comment: Minimum RNG value to apply frosted-ice effects at.
+                default: 20
+          enabled:
+            comment: Instructs the server to enable (and tick) frosted ice blocks.
+            default: true
+      generate-flat-bedrock:
+        comment: Instructs the server to generate bedrock as a single flat layer.
+        default: false
+      locate-structures-outside-world-border:
+        comment: If the server should be able to locate structures in chunks that are outside the world border.
+        default: false
+      max-block-ticks:
+        comment: |-
+          The maximum number of block ticks that can be processed in a single tick. This is a safety measure to prevent
+          the server from hanging when there is a large amount of block updates.
+        default: 65536
+      max-fluid-ticks:
+        comment: |-
+          The maximum number of fluid ticks that can be processed in a single tick. This is a safety measure to prevent
+          the server from hanging when there is a large number of fluid updates.
+        default: 65536
+      nether-ceiling-void-damage-height:
+        comment: |-
+          Sets the level above which players in the nether will take void damage. This is a Vanilla-friendly way to
+          restrict players from using the nether ceiling as a buildable area. Setting to `disabled` disables this
+          feature.
+        default: disabled
+      optimize-explosions:
+        comment: |-
+          Instructs the server to cache entity lookups during an explosion, rather than recalculating throughout the
+          process. This speeds up explosions significantly.
+        default: false
+      portal-create-radius:
+        comment: The maximum range the server will try to create a portal around when generating a new portal.
+        default: 16
+      portal-search-radius:
+        comment: |-
+          The maximum range the server will use to look for an existing nether portal. If it can't find one in that
+          range, it will generate a new one.
+        default: 128
+      portal-search-vanilla-dimension-scaling:
+        comment: Whether to apply Vanilla dimension scaling to `portal-search-radius`.
+        default: true
+      thunder-chance:
+        comment: |-
+          The chance of lightning occurring during a thunderstorm, as a probability of 1/`thunder-chance` per chunk,
+          every tick.
+        default: 100000
+      treasure-maps:
+        children:
+          enabled:
+            comment: If villagers should trade treasure maps and treasure maps from chests should lead to a feature.
+            default: true
+          find-already-discovered:
+            children:
+              loot-tables:
+                comment: |-
+                  Overrides the loot table-configured check for undiscovered structures. `default` allows loot tables to
+                  individually determine if the map should allow discovered locations in its search. All Vanilla loot tables
+                  default to skipping discovered locations so changing this to `false` would override that behavior and force
+                  them to search discovered locations.
+                default: default
+              villager-trade:
+                comment: Instructs the server to target the first treasure location found for maps obtained via trading with villagers.
+                default: false
+      void-damage-amount:
+        comment: |-
+          The amount of void damage dealt per void damage attempt. May be set to `disabled` to completely disable void
+          damage in the world.
+        default: 4.0
+      void-damage-min-build-height-offset:
+        comment: The offset from a world's minimum build height at which entities should receive void damage.
+        default: -64.0
+      water-over-lava-flow-speed:
+        comment: Sets the speed at which water flows while over lava.
+        default: 5
+  feature-seeds:
+    children:
+      features:
+        comment: |-
+          The population seed of each listed feature, by feature id. Takes any whole number in the 64-bit range
+          (-9223372036854775808 to 9223372036854775807). If set to -1, the Vanilla population seed stays unchanged
+          and will not be overridden by `generate-random-seeds-for-all`.
+        default: {}
+      generate-random-seeds-for-all:
+        comment: |-
+          Enables autofilling random seeds for all available features you haven't already set a seed to. Using this in a
+          controlled environment is also a good way of receiving a full list of features you can set seeds for.
+        default: false
+  fishing-time-range:
+    children:
       maximum:
-        default: default
-        description: >-
-          The maximum height at which water animals will spawn. **Note**: The
-          default value defers to Minecraft's default setting, which as of 1.12
-          is the sea level of the world (usually Y: 64)
+        comment: The maximum number of RNG ticks before catching a fish.
+        default: 600
       minimum:
-        default: default
-        description: >-
-          The minimum height at which water animals will spawn. **Note**: The
-          default value defers to Minecraft's default setting, which as of 1.12
-          is the sea level of the world (usually Y: 64)
-  tracking-range-y:
-    animal:
-      default: default
-      description: >-
-        Controls how far vertically in blocks animals are tracked (sent to) the
-        player.
-    display:
-      default: default
-      description: >-
-        Controls how far vertically in blocks display entities are tracked (sent
-        to) the player.
-    enabled:
-      default: "false"
-      description: >-
-        Enables separate ranges for tracking ranges in the vertical (Y)
-        direction.
-    misc:
-      default: default
-      description: >-
-        Controls how far vertically in blocks miscellaneous are tracked (sent
-        to) the player.
-    monster:
-      default: default
-      description: >-
-        Controls how far vertically in blocks monsters are tracked (sent to) the
-        player.
-    other:
-      default: default
-      description: >-
-        Controls how far vertically in blocks other entities are tracked (sent
-        to) the player.
-    player:
-      default: default
-      description: >-
-        Controls how far vertically in blocks players are tracked (sent to) the
-        player.
-environment:
-  disable-explosion-knockback:
-    default: "false"
-    description: >-
-      Instructs the server to completely block any knockback that occurs as a
-      result of an explosion
-  disable-ice-and-snow:
-    default: "false"
-    description: >-
-      Disables ice and snow formation. This also causes cauldrons to no longer
-      be filled by rain or snow
-  disable-thunder:
-    default: "false"
-    description: Disables thunderstorms
-  fire-tick-delay:
-    default: "30"
-    description: Sets the minimum delay between fire ticks
-  frosted-ice:
-    delay:
-      max:
-        default: "40"
-        description: Maximum RNG value to apply frosted-ice effects at
-      min:
-        default: "20"
-        description: Minimum RNG value to apply frosted-ice effects at
-    enabled:
-      default: "true"
-      description: Instructs the server to enable (and tick) frosted ice blocks
-  generate-flat-bedrock:
-    default: "false"
-    description: Instructs the server to generate bedrock as a single flat layer
-  fix-missing-tree-snow:
-    default: "false"
-    description: >-
-      Fixes MC-119599. Vanilla places snow on a chunk while generating that chunk's features,
-      so tree parts that neighboring chunks generate into it afterwards are left without snow,
-      causing snowless patches of leaves with straight edges at chunk borders. Vanilla also
-      only places snow on the top block of each column, so lower leaf layers and the ground
-      under leaves never get snow. When enabled, snow is placed again as neighboring chunks
-      generate their features, including on lower leaf layers and the ground under leaves.
-      This changes world generation and only affects newly generated chunks.
-  locate-structures-outside-world-border:
-    default: "false"
-    description: >-
-      If the server should be able to locate structures in chunks that are outside
-      the world border.
-  max-block-ticks:
-    default: "65536"
-    description: >-
-      The maximum number of block ticks that can be processed in a single tick.
-      This is a safety measure to prevent the server from hanging when there is
-      a large amount of block updates.
-  max-fluid-ticks:
-    default: "65536"
-    description: >-
-      The maximum number of fluid ticks that can be processed in a single tick.
-      This is a safety measure to prevent the server from hanging when there is
-      a large number of fluid updates.
-  nether-ceiling-void-damage-height:
-    default: disabled
-    description: >-
-      Sets the level above which players in the nether will take void damage.
-      This is a Vanilla-friendly way to restrict players from using the nether
-      ceiling as a buildable area. Setting to disabled disables this feature
-  optimize-explosions:
-    default: "false"
-    description: >-
-      Instructs the server to cache entity lookups during an explosion, rather
-      than recalculating throughout the process. This speeds up explosions
-      significantly
-  portal-create-radius:
-    default: "16"
-    description: >-
-      The maximum range the server will try to create a portal around when
-      generating a new portal
-  portal-search-radius:
-    default: "128"
-    description: >-
-      The maximum range the server will use to look for an existing nether
-      portal. If it can't find one in that range, it will generate a new one
-  portal-search-vanilla-dimension-scaling:
-    default: "true"
-    description: Whether to apply Vanilla dimension scaling to portal-search-radius
-  treasure-maps:
-    enabled:
-      default: "true"
-      description: >-
-        If villagers should trade treasure maps and treasure maps from chests
-        should lead to a feature
-    find-already-discovered:
-      loot-tables:
-        default: default
-        description: >-
-          Overrides the loot table-configured check for undiscovered structures.
-          default allows loot tables to individually determine if the map should
-          allow discovered locations in its search. All Vanilla loot tables
-          default to skipping discovered locations so changing this to false
-          would override that behavior and force them to search discovered
-          locations
-      villager-trade:
-        default: "false"
-        description: >-
-          Instructs the server to target the first treasure location found for
-          maps obtained via trading with villagers
-  void-damage-amount:
-    default: 4.0
-    description: >-
-      The amount of void damage dealt per void damage attempt.
-      May be set to `disabled` to completely disable void damage in the world.
-  void-damage-min-build-height-offset:
-    default: -64
-    description: >-
-      The offset from a world's minimum build height at which entities should receive void
-      damage.
-  water-over-lava-flow-speed:
-    default: "5"
-    description: Sets the speed at which water flows while over lava
-feature-seeds:
-  generate-random-seeds-for-all:
-    default: "false"
-    description: >-
-      Enables autofilling random seeds for all available features you haven't
-      already set a seed to. Using this in a controlled environment is also a
-      good way of receiving a full list of features you can set seeds for
-  <feature-namespace>:
-    default: -1
-    description: >-
-      Sets the population seed for the specified feature. If set to -1, the
-      Vanilla population seed stays unchanged and will not be overridden by the
-      autofill option
-fishing-time-range:
-  maximum:
-    default: "600"
-    description: The maximum number of RNG ticks before catching a fish
-  minimum:
-    default: "100"
-    description: The minimum number of RNG ticks needed to catch a fish
-fixes:
-  disable-unloaded-chunk-enderpearl-exploit:
-    default: "false"
-    description: Prevent enderpearls from storing the thrower when in an unloaded chunk
-  falling-block-height-nerf:
-    default: disabled
-    description: >-
-      The height at which falling blocks will be removed from the server. A
-      value of disabled will disable this feature
-  fix-items-merging-through-walls:
-    default: "false"
-    description: >-
-      Whether items should be prevented from merging through walls. Enabling
-      this will incur a performance degradation. This is only necessary when
-      merge-radius.item (spigot.yml) is large enough to merge items through
-      walls
-  prevent-tnt-from-moving-in-water:
-    default: "false"
-    description: >-
-      Instructs the server to keep Primed TNT entities from moving in flowing
-      water
-  split-overstacked-loot:
-    default: "true"
-    description: >-
-      When set to false, loot tables will not attempt to split items with a
-      stack size higher than the maximum into items of smaller stack sizes. This
-      will prevent overstacked items from being lost or causing a chunk to
-      become uninhabitable (due to players getting constantly kicked because of
-      oversized packets) when a shulker box is broken in survival
-  tnt-entity-height-nerf:
-    default: disabled
-    description: >-
-      The height at which Primed TNT entities will be removed from the server. A
-      value of disabled will disable this feature
-hopper:
-  cooldown-when-full:
-    vanilla: "false"
-    default: "true"
-    description: >-
-      Instructs the server to apply a short cooldown when the hopper is full,
-      instead of constantly trying to pull new items
-  disable-move-event:
-    default: "false"
-    description: >-
-      Completely disables the InventoryMoveItemEvent for hoppers. Dramatically
-      improves hopper performance but will break protection plugins and any
-      others that depend on this event
-  ignore-occluding-blocks:
-    default: "false"
-    description: >-
-      Determines if hoppers will ignore containers inside occluding blocks, like
-      a hopper minecart inside a sand block. Enabling this will improve
-      performance for hoppers checking where to insert items
-lootables:
-  auto-replenish:
-    default: "false"
-    description: >-
-      Instructs the server to automatically replenish lootable containers. This
-      feature is useful for long-term worlds in which players are not expected
-      to constantly explore to generate new chunks. Breaking such lootable containers
-      disables replenishing after their initial looting.
-  max-refills:
-    default: "-1"
-    description: >-
-      Sets the maximum number of times a lootable may be refilled. **Note**: The
-      default value will allow a lootable to refill an infinite number of times
-  refresh-max:
-    default: 2d
-    description: >-
-      The maximum amount of time that can pass before a lootable is refilled.
-      Formatted as a duration with a single unit e.g. 10h or 25m. Supports d, h,
-      m, and s.
-  refresh-min:
-    default: 12h
-    description: >-
-      The minimum amount of time that must pass before a lootable will be
-      eligible to be refilled. Formatted as a duration with a single unit e.g.
-      10h or 25m. Supports d, h, m, and s.
-  reset-seed-on-fill:
-    default: "true"
-    description: >-
-      Resets the loot seed each time the lootable is refilled, effectively
-      randomizing the new loot items on each refill
-  restrict-player-reloot:
-    default: "true"
-    description: >-
-      Prevents the same players from coming back and re-looting the same
-      containers over and over
-  restrict-player-reloot-time:
-    default: disabled
-    description: >-
-      Per-player cooldown between reloots. Formatted as a duration with a single
-      unit e.g. 10h or 25m. Supports d, h, m, and s.
-  retain-unlooted-shulker-box-loot-table-on-non-player-break:
-    default: "true"
-    description: >-
-      Configures if breaking a shulker box via non-player means, e.g. a piston, should retain
-      the shulker box's loot table if the shulker box has not been looted yet. Setting this option
-      to `false` prevents players from moving shulker boxes with potentially refilling loot tables
-      to new locations by breaking them via the likes of pistons.
-maps:
-  item-frame-cursor-limit:
-    vanilla: "2147483647"
-    default: "128"
-    description: >-
-      The number of cursors (markers) allowed per map. A large number of cursors
-      may be used to lag clients
-  item-frame-cursor-update-interval:
-    default: "10"
-    description: >-
-      The interval in ticks at which cursors on maps in item frames are updated.
-      Setting this to a number less than 1 will disable updates altogether
-max-growth-height:
-  bamboo:
-    max:
-      default: "16"
-      description: Maximum height bamboo will naturally grow to
-    min:
-      default: "11"
-      description: Minimum height bamboo will naturally grow to
-  cactus:
-    default: "3"
-    description: Maximum height cactus blocks will naturally grow to
-  reeds:
-    default: "3"
-    description: Maximum height sugar cane/reeds blocks will naturally grow to
-misc:
-  allow-remote-ender-dragon-respawning:
-    default: "false"
-    vanilla: "true"
-    description: >-
-      Disables an optimization which verifies that end crystals placed in the end
-      are placed on the portal frame before any attempt is made at respawning
-      the ender dragon. Enabling this setting allows remote ender dragon
-      respawning to work again.
-  alternate-current-update-order:
-    default: HORIZONTAL_FIRST_OUTWARD
-    description: >-
-      Controls the order in which Alternate Current updates wires and neighboring blocks.
-      Only has an effect when using the "ALTERNATE_CURRENT" redstone implementation.
-      This can be one of the following values:
-
-      - **HORIZONTAL_FIRST_OUTWARD**
-
-      - **HORIZONTAL_FIRST_INWARD**
-
-      - **VERTICAL_FIRST_OUTWARD**
-
-      - **VERTICAL_FIRST_INWARD**
-  disable-end-credits:
-    default: "false"
-    description: >-
-      Instructs the server to never send the end game credits when leaving the
-      End
-  disable-relative-projectile-velocity:
-    default: "false"
-    description: >-
-      Instructs the server to ignore shooter velocity when calculating the
-      velocity of a fired arrow
-  disable-sprint-interruption-on-attack:
-    default: "false"
-    description: >-
-      Determines if the server will interrupt a sprinting player if they are
-      attacked. When set to true, you may be subject to a Vanilla bug where
-      sprinting is stopped and started when attacking players.
-  legacy-ender-pearl-behavior:
-    default: "false"
-    description: >-
-      Determines if the server uses legacy (pre-1.21.2) ender pearl behavior.
-      If enabled, ender pearls will no longer load chunks and will not be saved with
-      the launching player, instead being saved as independent entities in the world.
-  max-leash-distance:
-    default: default
-    description: >-
-      Configure the maximum distance of a leash. If the distance to the leashed
-      entity is greater, the leash will break.
-  redstone-implementation:
-    default: VANILLA
-    description: >-
-      Specifies the redstone implementation that the server uses. Alternative
-      implementations can greatly reduce the lag caused by redstone dust by
-      optimizing power calculations and reducing the number of block and shape
-      updates emitted. The following implementations are available:
-
-      - **VANILLA**: The Vanilla redstone implementation.
-
-      - **EIGENCRAFT**: The Eigencraft redstone implementation by theosib.
-
-      - **ALTERNATE_CURRENT**: The Alternate Current redstone implementation by
-      Space Walker.
-
-
-      **Note:** Both the Eigencraft and Alternate Current implementations change
-      the behavior of redstone dust. You can read about how behavior is changed
-      in each implementation's respective documentation:
-
-      - Eigencraft: No official documentation available. However,
-      [theosib's comments](https://mojira.dev/MC-81098#comment-id-71035)
-      on the Mojira bug tracker give an overview of the Eigencraft implementation.
-
-      - [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current/blob/main/README.md)
-  show-sign-click-command-failure-msgs-to-player:
-    default: "false"
-    description: >-
-      Whether commands executed by sign click should show failure messages to
-      players
-  update-pathfinding-on-block-update:
-    default: "true"
-    description: >-
-      Controls whether the pathfinding of mobs is updated when a block is
-      updated in the world. Disabling this option can improve the server
-      performance significantly, while there is almost no noticeable effect on
-      the game mechanics. This is recommended when there are lots of entities
-      loaded, and you have automated farms or redstone clocks
-scoreboards:
-  allow-non-player-entities-on-scoreboards:
-    default: "true"
-    description: >-
-      Instructs the server to always treat non-player entities as if they are
-      never on a team. Disabling this may slightly decrease the amount of time
-      the server spends calculating entity collisions
-  use-vanilla-world-scoreboard-name-coloring:
-    vanilla: "true"
-    default: "false"
-    description: >-
-      Instructs the server to use the Vanilla scoreboard for player nickname
-      coloring. Useful when playing on adventure maps made for the Vanilla
-      server and client
-spawn:
-  allow-using-signs-inside-spawn-protection:
-    default: "false"
-    description: Allows players to use signs while inside spawn protection
-tick-rates:
-  behavior:
-    villager:
-      validatenearbypoi:
-        default: "-1"
-        description: >-
-          Sets the tick rate of the validatenearbypoi behavior. of Villager
-          entities
-    <entity-type>:
-      <behavior-name>:
+        comment: The minimum number of RNG ticks needed to catch a fish.
+        default: 100
+  fixes:
+    children:
+      disable-unloaded-chunk-enderpearl-exploit:
+        comment: Prevent enderpearls from storing the thrower when in an unloaded chunk.
+        default: false
+      falling-block-height-nerf:
+        comment: |-
+          The height at which falling blocks will be removed from the server. A value of `disabled` will disable this
+          feature.
+        default: disabled
+      fix-items-merging-through-walls:
+        comment: |-
+          Whether items should be prevented from merging through walls. Enabling this will incur a performance
+          degradation. This is only necessary when `entities.behavior.merge-radius.item` is large enough to merge items
+          through walls.
+        default: false
+      max-tnt-per-tick:
+        comment: The maximum number of primed TNT entities ticked per tick. Set to 0 or below to disable the limit.
+        default: 100
+        vanilla: 0
+      prevent-tnt-from-moving-in-water:
+        comment: Instructs the server to keep Primed TNT entities from moving in flowing water.
+        default: false
+      split-overstacked-loot:
+        comment: |-
+          When set to `false`, loot tables will not attempt to split items with a stack size higher than the maximum
+          into items of smaller stack sizes. This will prevent overstacked items from being lost or causing a chunk to
+          become uninhabitable (due to players getting constantly kicked because of oversized packets) when a shulker
+          box is broken in survival.
+        default: true
+      tnt-entity-height-nerf:
+        comment: |-
+          The height at which Primed TNT entities will be removed from the server. A value of `disabled` will disable
+          this feature.
+        default: disabled
+  growth-modifiers:
+    comment: |-
+      Percentage chance that a growth tick actually advances the plant.
+      100 is vanilla speed, 50 is half as fast, 200 is twice as fast.
+    children:
+      bamboo:
+        default: 100
+      beetroot:
+        default: 100
+      cactus:
+        default: 100
+      cane:
+        default: 100
+      carrot:
+        default: 100
+      cave-vines:
+        default: 100
+      cocoa:
+        default: 100
+      glow-berry:
+        default: 100
+      kelp:
+        default: 100
+      melon:
+        default: 100
+      mushroom:
+        default: 100
+      nether-wart:
+        default: 100
+      pitcher-plant:
+        default: 100
+      potato:
+        default: 100
+      pumpkin:
+        default: 100
+      sapling:
+        default: 100
+      sweet-berry:
+        default: 100
+      torch-flower:
+        default: 100
+      twisting-vines:
+        default: 100
+      vine:
+        default: 100
+      weeping-vines:
+        default: 100
+      wheat:
+        default: 100
+  hopper:
+    children:
+      amount:
+        comment: The number of items a hopper moves at a time, limited to the stack size.
+        default: 1
+      can-load-chunks:
+        comment: Whether hoppers may load chunks to pull from or push into containers across a chunk border.
+        default: false
+      cooldown-when-full:
+        comment: |-
+          Instructs the server to apply a short cooldown when the hopper is full, instead of constantly trying to pull
+          new items.
+        default: true
+        vanilla: false
+      disable-move-event:
+        comment: |-
+          Completely disables the `InventoryMoveItemEvent` for hoppers. Dramatically improves hopper performance but
+          will break protection plugins and any others that depend on this event.
+        default: false
+      ignore-occluding-blocks:
+        comment: |-
+          Determines if hoppers will ignore containers inside occluding blocks, like a hopper minecart inside a sand
+          block. Enabling this will improve performance for hoppers checking where to insert items.
+        default: false
+  hunger:
+    comment: Exhaustion added by each action. Higher values make the hunger bar drain faster.
+    children:
+      combat-exhaustion:
+        comment: How much exhaustion to give from attacking.
+        default: 0.1
+      jump-sprint-exhaustion:
+        comment: How much exhaustion to give from sprint jumping.
+        default: 0.2
+      jump-walk-exhaustion:
+        comment: How much exhaustion to give from jump walking.
+        default: 0.05
+      other-multiplier:
+        comment: The exhaustion multiplier for normal walking and crouching.
+        default: 0.0
+      regen-exhaustion:
+        comment: How much exhaustion to give from regenerating health.
+        default: 6.0
+      sprint-multiplier:
+        comment: The exhaustion multiplier for sprinting on the ground.
+        default: 0.1
+      swim-multiplier:
+        comment: |-
+          The exhaustion multiplier for when "swimming". This occurs when the player is:
+          - actually swimming
+          - walking underwater (eyes below surface)
+          - walking on water (eyes above surface)
+        default: 0.01
+  lootables:
+    children:
+      auto-replenish:
+        comment: |-
+          Instructs the server to automatically replenish lootable containers. This feature is useful for long-term
+          worlds in which players are not expected to constantly explore to generate new chunks. Breaking such lootable
+          containers disables replenishing after their initial looting.
+        default: false
+      max-refills:
+        comment: |-
+          Sets the maximum number of times a lootable may be refilled. **Note**: The default value will allow a lootable
+          to refill an infinite number of times.
         default: -1
-        description: >-
-          Sets the behavior tick rate of an entity. -1 uses Vanilla. See timings
-          for the names. Might change between updates!
-  container-update:
-    default: "1"
-    description: >-
-      The rate, in ticks, at which the server updates containers and inventories.
-      Higher values than 1 can cause item desync/ghosting or make block breaking
-      progress appear to reset randomly. It can also create visual artifacts mimicking
-      server lag to clients, despite this not being the case.
-  dry-farmland:
-    default: "1"
-    description: |
-      Controls how frequently dry farmland blocks are ticked.
-      Higher values slow down the rate at which farmland checks for moisture updates.
-      Default (1) uses Vanilla behavior, -1 disables dry farmland random ticks.
-  grass-spread:
-    default: "1"
-    description: >-
-      Sets the delay, in ticks, at which the server attempts to spread grass.
-      Higher values will result in a slower spread
-  mob-spawner:
-    default: "1"
-    description: >-
-      How often mob spawners should tick to calculate available spawn areas and
-      spawn new entities into the world. A value of -1 will disable all spawners
-  sensor:
-    villager:
-      secondarypoisensor:
-        default: "40"
-        description: >-
-          Sets the tick rate of the secondarypoisensor sensor of Villager
-          entities
-    <entity-type>:
-      <sensor-name>:
-        default: -1
-        description: >-
-          Sets the sensor tick rate of an entity. -1 uses Vanilla. See timings
-          for the names. Might change between updates!
-  wet-farmland:
-    default: "1"
-    description: |
-      Controls how frequently wet farmland blocks are ticked.
-      Higher values slow down the rate at which farmland checks for moisture updates.
-      Default (1) uses Vanilla behavior, -1 disables wet farmland random ticks.
-unsupported-settings:
-  inline-docs-warning:
-    color: red
-    message: >-
-      **Unsupported settings**
+      refresh-max:
+        comment: |-
+          The maximum amount of time that can pass before a lootable is refilled. Formatted as a duration with a single
+          unit e.g. `10h` or `25m`. Supports `d`, `h`, `m`, and `s`.
+        default: 2d
+      refresh-min:
+        comment: |-
+          The minimum amount of time that must pass before a lootable will be eligible to be refilled. Formatted as a
+          duration with a single unit e.g. `10h` or `25m`. Supports `d`, `h`, `m`, and `s`.
+        default: 12h
+      reset-seed-on-fill:
+        comment: |-
+          Resets the loot seed each time the lootable is refilled, effectively randomizing the new loot items on each
+          refill.
+        default: true
+      restrict-player-reloot:
+        comment: Prevents the same players from coming back and re-looting the same containers over and over.
+        default: true
+      restrict-player-reloot-time:
+        comment: |-
+          Per-player cooldown between reloots. Formatted as a duration with a single unit e.g. `10h` or `25m`. Supports
+          `d`, `h`, `m`, and `s`.
+        default: disabled
+      retain-unlooted-shulker-box-loot-table-on-non-player-break:
+        comment: |-
+          Configures if breaking a shulker box via non-player means, e.g. a piston, should retain the shulker box's loot
+          table if the shulker box has not been looted yet. Setting this option to `false` prevents players from moving
+          shulker boxes with potentially refilling loot tables to new locations by breaking them via the likes of
+          pistons.
+        default: true
+  maps:
+    children:
+      item-frame-cursor-limit:
+        comment: The number of cursors (markers) allowed per map. A large number of cursors may be used to lag clients.
+        default: 128
+        vanilla: 2147483647
+      item-frame-map-cursor-update-interval:
+        comment: How often players who only see a map in item frames are sent its markers. Measured in ticks. When disabled, those players only get the
+          markers once, when they start tracking the frame.
+        default: 50
+      item-frame-map-update-interval:
+        comment: How often maps in item frames are updated and their pixels sent to players who only see them in item frames. Measured in ticks. When disabled,
+          item frames no longer update their maps, so new frame markers are not added, and those players only get the map's pixels once, when they start
+          tracking the frame.
+        default: 10
+  max-growth-height:
+    children:
+      bamboo:
+        children:
+          max:
+            comment: Maximum height bamboo will naturally grow to.
+            default: 16
+          min:
+            comment: Minimum height bamboo will naturally grow to.
+            default: 11
+      cactus:
+        comment: Maximum height cactus blocks will naturally grow to.
+        default: 3
+      reeds:
+        comment: Maximum height sugar cane/reeds blocks will naturally grow to.
+        default: 3
+  misc:
+    children:
+      allow-remote-ender-dragon-respawning:
+        comment: |-
+          Disables an optimization which verifies that end crystals placed in the end are placed on the portal frame
+          before any attempt is made at respawning the ender dragon. Enabling this setting allows remote ender dragon
+          respawning to work again.
+        default: false
+        vanilla: true
+      alternate-current-update-order:
+        comment: |-
+          Controls the order in which Alternate Current updates wires and neighboring blocks. Only has an effect when
+          using the `ALTERNATE_CURRENT` redstone implementation. This can be one of the following values:
+          - `HORIZONTAL_FIRST_OUTWARD`
+          - `HORIZONTAL_FIRST_INWARD`
+          - `VERTICAL_FIRST_OUTWARD`
+          - `VERTICAL_FIRST_INWARD`
+        default: HORIZONTAL_FIRST_OUTWARD
+      disable-end-credits:
+        comment: Instructs the server to never send the end game credits when leaving the End.
+        default: false
+      disable-relative-projectile-velocity:
+        comment: Instructs the server to ignore shooter velocity when calculating the velocity of a fired arrow.
+        default: false
+      disable-sprint-interruption-on-attack:
+        comment: |-
+          Determines if the server will interrupt a sprinting player if they are attacked. When set to `true`, you may
+          be subject to a Vanilla bug where sprinting is stopped and started when attacking players.
+        default: false
+      legacy-ender-pearl-behavior:
+        comment: |-
+          Determines if the server uses legacy (pre-1.21.2) ender pearl behavior. If enabled, ender pearls will no
+          longer load chunks and will not be saved with the launching player, instead being saved as independent
+          entities in the world.
+        default: false
+      max-leash-distance:
+        comment: |-
+          Configure the maximum distance of a leash. If the distance to the leashed entity is greater, the leash will
+          break.
+        default: default
+      redstone-implementation:
+        comment: |-
+          Specifies the redstone implementation that the server uses. Alternative implementations can greatly reduce the
+          lag caused by redstone dust by optimizing power calculations and reducing the number of block and shape
+          updates emitted.
+          - `VANILLA`: The Vanilla redstone implementation.
+          - `EIGENCRAFT`: The Eigencraft redstone implementation by theosib.
+          - `ALTERNATE_CURRENT`: The Alternate Current redstone implementation by Space Walker.
 
-
-      The following settings are provided by Paper but are not officially
-      supported. Use them at your own risk and they may be removed at any time.
-  disable-world-ticking-when-empty:
-    vanilla: "true"
-    default: "false"
-    description: >-
-      Stops the ticking of the world when there are no players or force loaded chunks present in
-      the world.
-  fix-invulnerable-end-crystal-exploit:
-    vanilla: "false"
-    default: "true"
-    description: >-
-      If set to false, the creation of invulnerable end crystals will be
-      allowed. Fixes [MC-108513](https://mojira.dev/MC-108513)
-  ticking:
-    chunks:
-      default: "true"
-      description: >-
-        Controls whether the server ticks chunks. This includes mob spawning,
-        random block ticking, thunder, and ice and snow creation.
-    block-entities:
-      default: "true"
-      description: >-
-        Controls whether the server ticks block entities.
+          Both the Eigencraft and Alternate Current implementations change the behavior of redstone dust.
+          For Eigencraft, see theosib's comments at https://mojira.dev/MC-81098#comment-id-71035.
+          For Alternate Current, see https://github.com/SpaceWalkerRS/alternate-current/blob/main/README.md.
+        default: VANILLA
+      show-sign-click-command-failure-msgs-to-player:
+        comment: Whether commands executed by sign click should show failure messages to players.
+        default: false
+      sound-radius:
+        comment: |-
+          The number of blocks that these sounds are audible in. Set to 0 to use the Vanilla default (64 blocks).
+          Has no effect while the `global_sound_events` game rule is `true`, which is the default.
+        children:
+          dragon-death:
+            default: 0
+          end-portal:
+            default: 0
+          wither-spawn:
+            default: 0
+      update-pathfinding-on-block-update:
+        comment: |-
+          Controls whether the pathfinding of mobs is updated when a block is updated in the world. Disabling this
+          option can improve the server performance significantly, while there is almost no noticeable effect on the
+          game mechanics. This is recommended when there are lots of entities loaded, and you have automated farms or
+          redstone clocks.
+        default: true
+  scoreboards:
+    children:
+      allow-non-player-entities-on-scoreboards:
+        comment: |-
+          Instructs the server to always treat non-player entities as if they are never on a team. Disabling this may
+          slightly decrease the amount of time the server spends calculating entity collisions.
+        default: true
+      use-vanilla-world-scoreboard-name-coloring:
+        comment: |-
+          Instructs the server to use the Vanilla scoreboard for player nickname coloring. Useful when playing on
+          adventure maps made for the Vanilla server and client.
+        default: false
+        vanilla: true
+  spawn:
+    children:
+      allow-using-signs-inside-spawn-protection:
+        comment: Allows players to use signs while inside spawn protection.
+        default: false
+  structure-seeds:
+    comment: |-
+      Salts used when deciding where structures generate.
+      Changing these changes where they appear in newly generated chunks.
+    children:
+      generate-random-seeds-for-all:
+        comment: Fills `structure-sets` with a random seed for every structure set that isn't listed yet.
+        default: false
+      structure-sets:
+        comment: |-
+          Seeds for structure sets, by structure set id, e.g. `minecraft:villages: 10387312`. Structure sets that are
+          not listed use their vanilla (or datapack) value. The seed has to be a whole number between -2147483648 and
+          2147483647 (32-bit). Only strongholds accept 64-bit values.
+          For mineshafts and buried treasure, this replaces the salt used for their frequency check.
+        default: {}
+  tick-rates:
+    children:
+      behavior:
+        comment: |-
+          Sets the tick rate of behaviors, by entity type and behavior name. -1 uses Vanilla. The names might change
+          between updates!
+        children:
+          villager:
+            children:
+              validatenearbypoi:
+                default: -1
+      container-update:
+        comment: |-
+          The rate, in ticks, at which the server updates containers and inventories. Higher values than 1 can cause
+          item desync/ghosting or make block breaking progress appear to reset randomly. It can also create visual
+          artifacts mimicking server lag to clients, despite this not being the case.
+        default: 1
+      dry-farmland:
+        comment: |-
+          Controls how frequently dry farmland blocks are ticked.
+          Higher values slow down the rate at which farmland checks for moisture updates.
+          Default (1) uses Vanilla behavior, -1 disables dry farmland random ticks.
+        default: 1
+      grass-spread:
+        comment: |-
+          Sets the delay, in ticks, at which the server attempts to spread grass. Higher values will result in a slower
+          spread.
+        default: 1
+      hanging-entity-check:
+        comment: Ticks between checks whether a hanging entity (item frame, painting) is still attached.
+        default: 100
+      hopper-check:
+        comment: |-
+          Ticks a hopper waits before trying again after it could not move any item. 1 tries every tick, like vanilla.
+          Keep this below `hopper-transfer`, otherwise a hopper can miss items that the hopper above it pushes onwards
+          first.
+        default: 1
+      hopper-transfer:
+        comment: Ticks between hopper transfer attempts.
+        default: 8
+      mob-spawner:
+        comment: |-
+          How often mob spawners should tick to calculate available spawn areas and spawn new entities into the world. A
+          value of -1 will disable all spawners.
+        default: 1
+      sensor:
+        comment: |-
+          Sets the tick rate of sensors, by entity type and sensor name. -1 uses Vanilla. The names might change between
+          updates!
+        children:
+          villager:
+            children:
+              secondarypoisensor:
+                default: 40
+      wet-farmland:
+        comment: |-
+          Controls how frequently wet farmland blocks are ticked.
+          Higher values slow down the rate at which farmland checks for moisture updates.
+          Default (1) uses Vanilla behavior, -1 disables wet farmland random ticks.
+        default: 1
+  unsupported-settings:
+    comment: |-
+      The following settings are provided by Paper but are not officially supported. Use them at your own risk and
+      they may be removed at any time.
+    callout: danger
+    children:
+      disable-world-ticking-when-empty:
+        comment: Stops the ticking of the world when there are no players or force loaded chunks present in the world.
+        default: false
+        vanilla: true
+      fix-invulnerable-end-crystal-exploit:
+        comment: If set to `false`, the creation of invulnerable end crystals will be allowed. Fixes MC-108513 (https://mojira.dev/MC-108513).
+        default: true
+        vanilla: false
+      ticking:
+        children:
+          block-entities:
+            comment: Controls whether the server ticks block entities.
+            default: true
+          chunks:
+            comment: |-
+              Controls whether the server ticks chunks. This includes mob spawning, random block ticking, thunder, and ice
+              and snow creation.
+            default: true

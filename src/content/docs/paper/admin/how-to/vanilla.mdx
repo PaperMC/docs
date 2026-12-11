@@ -5,13 +5,11 @@ slug: paper/vanilla
 ---
 
 import ConfigNode from "/src/components/ConfigNode.astro";
-import { filterVanilla } from "/src/utils/config";
-import { parse } from "yaml";
+import { filterVanilla, parseConfig } from "/src/utils/config";
 
 import ServerPropertiesYML from "/src/config/paper/server-properties.yml?raw";
 import PaperWorldDefaultsYML from "/src/config/paper/paper-world-defaults.yml?raw";
 import PaperGlobalYML from "/src/config/paper/paper-global.yml?raw";
-import SpigotYML from "/src/config/paper/spigot.yml?raw";
 
 Due to the way the Bukkit API is implemented in Paper, the gameplay experience between Vanilla and Paper can have inconsistencies.
 This can be furthered by efforts to fix bugs present in Vanilla Minecraft.
@@ -32,18 +30,15 @@ Unfortunately, it currently is not possible to get a 100% Vanilla experience in 
 
 :::
 ## server.properties
-<ConfigNode data={filterVanilla(parse(ServerPropertiesYML))} lang="properties" path={["server_properties"]} />
+<ConfigNode data={filterVanilla(parseConfig(ServerPropertiesYML))} lang="properties" path={["server_properties"]} />
 
 ## paper-world-defaults.yml
-<ConfigNode data={filterVanilla(parse(PaperWorldDefaultsYML))} path={["paper_world_defaults"]} />
+<ConfigNode data={filterVanilla(parseConfig(PaperWorldDefaultsYML))} path={["paper_world_defaults"]} />
 
 ## paper-global.yml
-<ConfigNode data={filterVanilla(parse(PaperGlobalYML))} path={["paper_global"]} />
-
-## spigot.yml
-<ConfigNode data={filterVanilla(parse(SpigotYML))} path={["spigot"]} />
+<ConfigNode data={filterVanilla(parseConfig(PaperGlobalYML))} path={["paper_global"]} />
 
 ## Further considerations
 
-* `settings.timeout-time` in `spigot.yml` mirrors the watchdog setting in the `server.properties` file. Keep in mind that the `spigot.yml` setting is in seconds while the default setting is in milliseconds.
+* [`watchdog.timeout-seconds`](/paper/reference/global-configuration#watchdog_timeout_seconds) in `paper-global.yml` mirrors the `max-tick-time` setting in the `server.properties` file. Keep in mind that the `paper-global.yml` setting is in seconds while the `server.properties` setting is in milliseconds.
 * `watchdog` in `paper-global.yml` controls the watchdog early warning. While this is only a warning, you might want to disable it as it can get annoying.

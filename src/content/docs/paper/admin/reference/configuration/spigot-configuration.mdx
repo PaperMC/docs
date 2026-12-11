@@ -3,11 +3,15 @@ title: spigot.yml
 description: An explanation of Spigot's configuration file.
 slug: paper/reference/spigot-configuration
 tableOfContents: false
+sidebar:
+  label: spigot.yml (legacy)
+banner:
+  content: Paper no longer uses <code>spigot.yml</code>. Its settings moved to the <a href="/paper/reference/global-configuration">global</a> and <a href="/paper/reference/world-configuration">world configuration</a> on first start. This page is kept for reference only.
 ---
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import SpigotYML from "/src/config/paper/spigot.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
@@ -23,4 +27,4 @@ To override a per-world option, create a new key under `world-settings` with the
 
 :::
 
-<ConfigNode data={parse(SpigotYML)} />
+<ConfigNode data={parseConfig(SpigotYML)} />

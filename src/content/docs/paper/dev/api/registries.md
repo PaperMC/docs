@@ -117,12 +117,13 @@ See the [Lifecycle Events](/paper/dev/lifecycle) page for more information.
 
 The general entrypoint for mutating registries is
 the [](jd:paper:io.papermc.paper.registry.event.RegistryEvents) type,
-which provides an entry point for each registry that can be modified.
+which provides the lifecycle event types for any registry that can be modified, given its
+[](jd:paper:io.papermc.paper.registry.RegistryKey).
 Modification of a registry can take two different forms.
 
 ### Create new entries
 
-Creating new entries is done via the [`compose` lifecycle event](jd:paper:io.papermc.paper.registry.event.RegistryEventProvider#compose())
+Creating new entries is done via the [`compose` lifecycle event](jd:paper:io.papermc.paper.registry.event.RegistryEvents#compose(io.papermc.paper.registry.RegistryKey))
 on the respective registries.
 The compose event is called after a registry's content has been loaded from "vanilla" sources, like the built-in
 datapack or any detected, enabled, datapacks. Plugins can hence register their own entries at this point.
@@ -134,7 +135,7 @@ public final class ExamplePluginBootstrap implements PluginBootstrap {
     @Override
     public void bootstrap(final BootstrapContext context) {
         // Register a new handler for the compose lifecycle event on the enchantment registry
-        context.getLifecycleManager().registerEventHandler(RegistryEvents.ENCHANTMENT.compose(), event -> {
+        context.getLifecycleManager().registerEventHandler(RegistryEvents.compose(RegistryKey.ENCHANTMENT), event -> {
             event.registry().register(
                 // The key of the registry
                 // Plugins should use their own namespace instead of minecraft or papermc
@@ -156,14 +157,14 @@ public final class ExamplePluginBootstrap implements PluginBootstrap {
 ### Modifying existing entries
 
 Modification of existing entries is useful for plugins that aim to change the way Vanilla entries
-behave. For this, use the [`entryAdd` lifecycle event](jd:paper:io.papermc.paper.registry.event.RegistryEventProvider#entryAdd()).
+behave. For this, use the [`entryAdd` lifecycle event](jd:paper:io.papermc.paper.registry.event.RegistryEvents#entryAdd(io.papermc.paper.registry.RegistryKey)).
 The event is called for _\*any\*_ entry added to a registry, however the API provides an easy way to target a specific entry for modification.
 The following example shows how to increase the maximum level of the `Sharpness` enchantment.
 
 ```java
 @Override
 public void bootstrap(final BootstrapContext context) {
-    context.getLifecycleManager().registerEventHandler(RegistryEvents.ENCHANTMENT.entryAdd()
+    context.getLifecycleManager().registerEventHandler(RegistryEvents.entryAdd(RegistryKey.ENCHANTMENT)
         // Increase the max level to 20
         .newHandler(event -> event.builder().maxLevel(20))
         // Configure the handler to only be called for the Vanilla sharpness enchantment.

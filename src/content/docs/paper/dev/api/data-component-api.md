@@ -164,7 +164,7 @@ Equippable.Builder builder = helmet.getData(DataComponentTypes.EQUIPPABLE).toBui
 // We get the prototype equippable value from NETHERITE_HELMET
 builder.assetId(Material.NETHERITE_HELMET.getDefaultData(DataComponentTypes.EQUIPPABLE).assetId());
 // And give it a spooky sound when putting it on
-builder.equipSound(SoundEventKeys.ENTITY_GHAST_HURT.key());
+builder.equipSound(Sound.ENTITY_GHAST_HURT);
 
 // Set our new item
 helmet.setData(DataComponentTypes.EQUIPPABLE, builder);

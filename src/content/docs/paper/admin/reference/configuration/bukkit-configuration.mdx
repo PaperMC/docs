@@ -3,11 +3,15 @@ title: bukkit.yml
 description: An explanation of Bukkit's configuration file.
 slug: paper/reference/bukkit-configuration
 tableOfContents: false
+sidebar:
+  label: bukkit.yml (legacy)
+banner:
+  content: Paper no longer uses <code>bukkit.yml</code>. Its settings moved to the <a href="/paper/reference/global-configuration">global configuration</a> on first start. This page is kept for reference only.
 ---
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import BukkitYML from "/src/config/paper/bukkit.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
@@ -17,4 +21,4 @@ Click on a leaf node to view the description for that setting.
 
 :::
 
-<ConfigNode data={parse(BukkitYML)} />
+<ConfigNode data={parseConfig(BukkitYML)} />

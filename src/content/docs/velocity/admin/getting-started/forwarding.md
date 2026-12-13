@@ -50,7 +50,7 @@ First, you need to disable the `online-mode` setting in the [`server.properties`
 the server from authenticating players, which the proxy will do instead.
 
 You also need to disable BungeeCord forwarding if you had it enabled beforehand. Make sure
-`settings.bungeecord` is set to `false` in your `spigot.yml`.
+`proxies.bungee-cord.enabled` is set to `false` in your `config/paper-global.yml`.
 
 In `config/paper-global.yml`, set `proxies.velocity.enabled` to true and
 `proxies.velocity.secret`, to match the secret in your `forwarding.secret` file. You must also set
@@ -101,8 +101,9 @@ the `forwarding.secret` file to the token section in the BungeeGuard configurati
 
 ### Configuring legacy forwarding for Spigot / Paper
 
-To make Spigot or Paper understand the data forwarded from Velocity, set `settings.bungeecord` to
-`true` in your `spigot.yml` and then reboot your server.
+To make Paper understand the data forwarded from Velocity, set `proxies.bungee-cord.enabled` to
+`true` in your `config/paper-global.yml` and then reboot your server. On Spigot, set
+`settings.bungeecord` to `true` in your `spigot.yml` instead.
 
 ### Configuring legacy forwarding for Sponge
 

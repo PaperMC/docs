@@ -7,7 +7,7 @@ tableOfContents: false
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import PermissionsYML from "/src/config/paper/permissions.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
@@ -25,4 +25,4 @@ This file is used to define metadata about permissions themselves, including a d
 
 :::
 
-<ConfigNode data={parse(PermissionsYML)} />
+<ConfigNode data={parseConfig(PermissionsYML)} />

@@ -1,11 +1,11 @@
 ---
 import { render } from "../utils/markdown";
-import type { Data } from "../utils/config";
+import type { CalloutSeverity, Settings, Value } from "../utils/config";
 
 type Language = "yaml" | "json" | "properties";
 
 interface Props {
-  data: Data;
+  data: Settings;
   lang?: Language; // defaults to "yaml"
 
   child?: boolean;
@@ -22,63 +22,68 @@ interface Default {
   value: string;
   inline: boolean;
 }
-const formatDefault = (value?: string): Default => {
-  if (!value) {
-    value = lang === "properties" ? "" : '""';
+const formatDefault = (value?: Value): Default => {
+  if (json && value !== undefined && typeof value !== "string") {
+    return { value: JSON.stringify(value), inline: true };
   }
-  if (!json && value.length > 2 && value.match(/^\[.+]$/)) {
-    return {
-      value: value
-        .substring(1, value.length - 1)
-        .split(",")
-        .map((i) => ` - ${i.trim()}`)
-        .join("\n"),
-      inline: false,
-    };
+  if (Array.isArray(value) && value.length > 0) {
+    return { value: value.map((item) => ` - ${typeof item === "string" ? item : JSON.stringify(item)}`).join("\n"), inline: false };
+  }
+  if (typeof value === "object") {
+    return { value: JSON.stringify(value), inline: true }; // empty lists and maps
   }
 
-  return { value, inline: true };
+  return { value: value || (lang === "properties" ? "" : '""'), inline: true };
+};
+
+const calloutColors: Record<CalloutSeverity, string | undefined> = {
+  default: undefined,
+  warning: "var(--sl-color-orange)",
+  danger: "var(--sl-color-red)",
+};
+const calloutStyle = (severity: CalloutSeverity) => {
+  const color = calloutColors[severity];
+  return color ? `border-left-color: ${color}` : undefined;
 };
 ---
 
 <div class:list={["not-content", "node", json && "node-json", child || "node-root"]}>
   {json && <p class="muted">{"{"}</p>}
   {
-    Object.entries(data).map(([key, rawValue], i, entries) => {
-      let displayKey = key.replace(/_+$/, ""); // remove trailing underscores, used for duplicating keys
-      if (json) {
-        displayKey = `"${displayKey}"`;
-      }
-
+    Object.entries(data).map(([key, setting], i, entries) => {
+      const displayKey = json ? `"${key}"` : key;
       const childPath = [...path, key.replace(/[-<> ]/g, "_")];
+      const anchor = childPath.join("_");
       const hasComma = json && i !== (entries.length - 1);
 
-      const { value, inline } = formatDefault(rawValue.default);
+      const section = setting.children !== undefined;
+      const expandable = setting.comment !== undefined && setting.callout === undefined; // a callout is always shown
+      const { value, inline } = formatDefault(setting.default);
+
+      const Line = expandable ? "summary" : "div";
+      const line = (
+        <Line class:list={["line", expandable && "line-leaf", "notranslate"]} translate="no">
+          <span class:list={["key", expandable && "key-leaf"]}>{displayKey}</span><span class="muted">{separator}</span>{
+            section
+              ? <a class="link" href={`#${anchor}`}>#</a>
+              : inline
+                ? (<span class="value">{value}</span><>{hasComma && <span class="muted">,</span>}</><a class="link link-inline" href={`#${anchor}`}>#</a>)
+                : (<a class="link" href={`#${anchor}`}>#</a><p class="value">{value}</p><>{hasComma && <span class="muted">,</span>}</>)
+          }
+        </Line>
+      );
       return (
-        <section id={childPath.join("_")}>
-          {"message" in rawValue ? (
-            <div
-              class:list={["block", "message", rawValue.inline && "message-inline"]}
-              style={rawValue.color ? `border-left-color: ${rawValue.color}` : undefined}
-              set:html={render(rawValue.message)}
-            />
-          ) : "description" in rawValue ? (
+        <section id={anchor}>
+          {expandable ? (
             <details>
-              <summary class="line line-leaf notranslate" translate="no">
-                <span class="key key-leaf">{displayKey}</span><span class="muted">{separator}</span>{
-                  inline
-                    ? (<span class="value">{value}</span><>{hasComma && <span class="muted">,</span>}</><a class="link link-inline" href={`#${childPath.join("_")}`}>#</a>)
-                    : (<a class="link" href={`#${childPath.join("_")}`}>#</a><p class="value">{value}</p><>{hasComma && <span class="muted">,</span>}</>)
-                }
-              </summary>
-              <div class="block" set:html={render(rawValue.description)} />
+              {line}
+              <div class="block" set:html={render(setting.comment!)} />
             </details>
-          ) : (
-            <div class="line notranslate" translate="no">
-              <span class="key">{displayKey}</span><span class="muted">{separator}</span><a class="link" href={`#${childPath.join("_")}`}>#</a>
-            </div>
-            <Astro.self child data={rawValue} path={childPath} {lang} />
+          ) : line}
+          {setting.callout && setting.comment && (
+            <div class="block callout" style={calloutStyle(setting.callout)} set:html={render(setting.comment)} />
           )}
+          {section && <Astro.self child data={setting.children!} path={childPath} {lang} />}
         </section>
       );
     })
@@ -146,16 +151,8 @@ const formatDefault = (value?: string): Default => {
     border-left: 5px solid var(--sl-color-bg-accent);
   }
 
-  .message {
+  .callout {
     margin-left: 0;
-  }
-
-  .message-inline {
-    margin: 0;
-    padding: 0;
-    color: var(--sl-color-gray-3);
-    background-color: unset;
-    border: none;
   }
 
   .muted {

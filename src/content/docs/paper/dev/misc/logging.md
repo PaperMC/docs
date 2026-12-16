@@ -52,11 +52,16 @@ Use parameterized messages instead of string concatenation:
 getSLF4JLogger().info("Loaded {} items from {}", itemCount, sourceFile);
 ```
 
-If the message has placeholders, pass the exception as the last argument. SLF4J will log it with its stack trace:
+To log an exception with a parameterized message, fill every placeholder and pass the exception as an extra final
+argument. SLF4J only treats a trailing `Throwable` as the exception when there are more arguments than placeholders.
+The following has one placeholder and two arguments, so the exception is logged with its stack trace:
 
 ```java
 getSLF4JLogger().warn("Could not load {}", sourceFile, exception);
 ```
+
+If there are no placeholders, use the `(String, Throwable)` overload. A call such as
+`warn("Could not load {}", exception)` passes the exception as the placeholder value and logs no stack trace.
 
 `getComponentLogger()` accepts the same SLF4J calls and also has overloads that take a `Component` as the message.
 Use those overloads when the message needs styling; plain string messages work as they do with `getSLF4JLogger()`.

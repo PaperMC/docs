@@ -26,7 +26,7 @@ The prototype gives items their initial properties such as if they are food, a t
 
 #### The patch
 The patch represents the modifications made to the item. This may include giving it a custom name,
-modifying the enchantments, damaging it, or adding to the lore. The patch is applied ontop of the prototype,
+modifying the enchantments, damaging it, or adding to the lore. The patch is applied on top of the prototype,
 allowing us to make modifications to an item.
 
 The patch also allows for removing components that were previously in the prototype. This is shown by

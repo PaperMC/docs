@@ -47,7 +47,7 @@ For more information about execution logic, [click here](/paper/dev/command-api/
 ## Arguments
 Arguments are slightly more complex. They also define a new branch in a tree, but they are not directly predictable. Each argument is created using `Commands.argument(String, ArgumentType<T>)`.
 That method returns a `RequiredArgumentBuilder`. The `T` type parameter declares the return type of the argument, which you can then use inside your `executes` method. That means that
-if you put in an `ArgumentType<Integer>`, you can retrieve the value of that argument as an integer, requiring no manual parsing! There are a few build-in, primitive argument types
+if you put in an `ArgumentType<Integer>`, you can retrieve the value of that argument as an integer, requiring no manual parsing! There are a few built-in, primitive argument types
 that we can use for arguments:
 
 | Argument Type                     | Resolved Type | Possible Input      | Description                                                                                      |

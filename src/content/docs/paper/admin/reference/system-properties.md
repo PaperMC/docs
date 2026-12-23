@@ -316,6 +316,19 @@ listed [here](https://storage-download.googleapis.com/maven-central/index.html).
 - **default**: `unset`
 - **description**: Overrides the value set for `management-server-tls-keystore-password` in `server.properties`.
 
+#### paper.natives-disabled
+
+- **default**: `false`
+- **description**: Disables the native libraries used for network compression and encryption, and uses the slower Java
+  implementations instead. If not set, the legacy `velocity.natives-disabled` property is used.
+
+#### paper.natives-tmpdir
+
+- **default**: `unset`
+- **description**: Sets the directory that the native compression and encryption libraries are extracted to before they
+  are loaded. The directory must already exist. This is useful if the default temporary directory of the JVM is mounted
+  as `noexec`. If not set, the legacy `velocity.natives-tmpdir` property is used.
+
 ## List of environment variables
 
 #### PAPER_VELOCITY_SECRET

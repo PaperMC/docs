@@ -53,7 +53,7 @@ The default value shown may not be set for the property but will only be used by
 #### velocity.natives-tmpdir
 
 - **default**: `unset`
-- **description**: Temporary directory for Velocity native files. (If set, it will also define `io.netty.native.workdir`)
+- **description**: Sets the directory that the native compression and encryption libraries are extracted to before they are loaded. The directory must already exist. This is useful if the default temporary directory of the JVM is mounted as `noexec`. If set, it also overrides `io.netty.native.workdir`, so Netty's native libraries are extracted there as well.
 
 #### velocity.max-known-packs
 
@@ -103,7 +103,7 @@ The default value shown may not be set for the property but will only be used by
 #### velocity.natives-disabled
 
 - **default**: `false`
-- **description**: Whether native functionality for specific operating systems should be disabled.
+- **description**: Whether to disable the native libraries used for compression and encryption. If set to true, Velocity will use the slower Java implementations instead. This does not affect Netty's native transports, see [`velocity.disable-native-transport`](#velocitydisable-native-transport).
 
 #### velocity.legacyChatMaxServerboundLength
 

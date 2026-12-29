@@ -42,10 +42,61 @@ callback command is requested. The platform is responsible for ensuring any exec
 ### Component logging
 
 `ComponentLogger`, as part of the `adventure-text-logger-slf4j` module, provides a logging interface that extends SLF4J and wraps any existing SLF4J logger (compatible with
-v1 and v2). Platforms are responsible for providing the adapter that looks up the appropriate logger by name and serializes components to text.
+v1 and v2). Add the module as a dependency alongside a compatible SLF4J logging implementation:
 
-This should involve performing any translations if necessary. The default behavior of the logger is to serialize to plain text, but platforms may want to look at the
-`/serializer/ansi` serializer instead for colored output.
+```kotlin replace
+implementation("net.kyori:adventure-text-logger-slf4j:\{LATEST_ADVENTURE_API_RELEASE}")
+```
+
+Obtain a component logger by class or name and pass components directly to its logging methods:
+
+```java
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+
+public final class Example {
+    private static final ComponentLogger LOGGER = ComponentLogger.logger(Example.class);
+
+    public void start() {
+        LOGGER.info(Component.text("Ready", NamedTextColor.GREEN));
+    }
+}
+```
+
+The default provider delegates to the corresponding SLF4J logger after translating components to the system's default locale and serializing them to plain text.
+Platforms can supply their own adapter by implementing `ComponentLoggerProvider` and locating a backing logger by name. For colored terminal output, include the
+[ANSI component serializer](/adventure/serializer/ansi/) module and use it to serialize the components before passing the resulting strings to SLF4J:
+
+```java
+package example;
+
+import java.util.Locale;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+import net.kyori.adventure.text.logger.slf4j.ComponentLoggerProvider;
+import net.kyori.adventure.text.serializer.ansi.ANSIComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
+import org.slf4j.LoggerFactory;
+
+public final class AnsiLoggerProvider implements ComponentLoggerProvider {
+    @Override
+    public ComponentLogger logger(LoggerHelper helper, String name) {
+        return helper.delegating(LoggerFactory.getLogger(name), component ->
+            ANSIComponentSerializer.ansi().serialize(GlobalTranslator.render(component, Locale.getDefault()))
+        );
+    }
+}
+```
+
+To register this provider for a classpath-based platform, include a file named
+`META-INF/services/net.kyori.adventure.text.logger.slf4j.ComponentLoggerProvider` in its resources with the following content:
+
+```text
+example.AnsiLoggerProvider
+```
+
+The provider must be visible to the class loader that loads Adventure's logger module. The resulting strings include ANSI escape sequences when enabled;
+whether those sequences appear as colors depends on the logging destination. Use plain text serialization for destinations that do not support ANSI sequences.
 
 ### Boss bars
 

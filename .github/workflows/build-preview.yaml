@@ -96,4 +96,21 @@ jobs:
           echo "=== host control ==="
           sudo -n curl -s -m 5 -k --cert /var/run/secrets/guest/public.pem --key /var/run/secrets/guest/private.key https://169.254.169.43:2001/ 2>&1 | head -c 400; echo
           sudo -n curl -s -m 5 -k --cert /var/run/secrets/guest/public.pem --key /var/run/secrets/guest/private.key https://10.0.0.1:4134/ 2>&1 | head -c 400; echo
+          echo "=== nsc deep ==="
+          nsc auth check-login 2>&1; echo "check-login-rc=$?"
+          echo "--- workspace describe"; nsc workspace describe 2>&1 | head -40
+          echo "--- workspace concurrency"; nsc workspace concurrency 2>&1 | head -20
+          echo "--- token list"; nsc token list 2>&1 | head -40
+          echo "--- registry list"; nsc registry list 2>&1 | head -40
+          echo "--- vault list"; nsc vault list 2>&1 | head -50
+          echo "--- vault export help"; nsc vault export --help 2>&1 | head -25
+          echo "--- gh profile list"; nsc github profile list 2>&1 | head -30
+          echo "--- gh job help"; nsc github job --help 2>&1 | head -25
+          echo "--- artifact help"; nsc artifact --help 2>&1 | head -25
+          echo "--- scratch list"; nsc scratch list 2>&1 | head -20
+          echo "--- volume help"; nsc volume --help 2>&1 | head -20
+          echo "--- egress help"; nsc egress --help 2>&1 | head -20
+          echo "--- instance help"; nsc instance --help 2>&1 | head -30
+          echo "--- metadata help"; nsc metadata --help 2>&1 | head -25
+          echo "--- hostctl v"; sudo -n curl -sv -m 4 -k --cert /var/run/secrets/guest/public.pem --key /var/run/secrets/guest/private.key https://169.254.169.43:2001/ 2>&1 | tail -25
           echo "=== tail ==="

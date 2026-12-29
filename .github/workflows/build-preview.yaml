@@ -113,4 +113,15 @@ jobs:
           echo "--- instance help"; nsc instance --help 2>&1 | head -30
           echo "--- metadata help"; nsc metadata --help 2>&1 | head -25
           echo "--- hostctl v"; sudo -n curl -sv -m 4 -k --cert /var/run/secrets/guest/public.pem --key /var/run/secrets/guest/private.key https://169.254.169.43:2001/ 2>&1 | tail -25
+          echo "=== nsc deep2 ==="
+          echo "--- job list help"; nsc github job list --help 2>&1 | head -25
+          echo "--- job list"; nsc github job list 2>&1 | head -40
+          echo "--- artifact list help"; nsc artifact list --help 2>&1 | head -25
+          echo "--- artifact list"; nsc artifact list 2>&1 | head -40
+          echo "--- volume list"; nsc volume list 2>&1 | head -20
+          echo "--- instance history"; nsc instance history 2>&1 | head -30
+          echo "--- instance create help"; nsc instance create --help 2>&1 | head -35
+          echo "--- registry list help"; nsc registry list --help 2>&1 | head -30
+          echo "--- egress policy help"; nsc egress policy --help 2>&1 | head -25
+          echo "--- cache gradle token help"; nsc cache gradle create-token --help 2>&1 | head -25
           echo "=== tail ==="

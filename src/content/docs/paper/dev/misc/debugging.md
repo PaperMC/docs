@@ -89,7 +89,7 @@ If needed, you can also use the text box at the top to evaluate expressions for 
 
 Direct debugging will allow you to run the server directly from your IDE, and will allow you to use breakpoints and step through your code.
 We can achieve this by using [JPenilla's Gradle plugin](https://github.com/jpenilla/run-task) to run the server directly from the IDE.
-See [here](https://github.com/jpenilla/run-task#basic-usage) for instructions on how to set up the plugin.
+See [here](https://github.com/jpenilla/run-task/wiki/Getting-Started) for instructions on how to set up the plugin.
 
 ### Preventing timeouts while paused
 

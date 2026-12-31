@@ -88,7 +88,7 @@ The default value shown may not be set for the property but will only be used by
 #### velocity.increased-compression-cap
 
 - **default**: `false`
-- **description**: Whether the maximum uncompressed packet size should be set to its maximum supported limit (128 MiB) instead of the Vanilla limit (8 MiB).
+- **description**: Whether the maximum uncompressed packet size should be set to its maximum supported limit (128 MiB) instead of the default limits (8 MiB for packets sent by the server, 2 MiB for packets sent by the client).
 
 #### velocity.disable-native-transport
 
@@ -126,8 +126,39 @@ The default value shown may not be set for the property but will only be used by
 - **description**: The maximum size of the queue (in bytes) that holds pending PLAY state packets sent to the client while it is in the CONFIG state.
 
 #### velocity.max-plugin-message-payload-size
+
+- **default**: `unset`
+- **description**: The maximum allowed size of plugin message packets in bytes, regardless of their direction. If set, it overrides both of the direction-specific properties below.
+
+#### velocity.max-plugin-message-payload-size.serverbound
+
 - **default**: `32767`
-- **description**: The maximum allowed size of plugin message packets in bytes.
+- **description**: The maximum allowed size of plugin message packets sent by the client in bytes.
+
+#### velocity.max-plugin-message-payload-size.clientbound
+
+- **default**: `1048576` (1 MiB)
+- **description**: The maximum allowed size of plugin message packets sent by the backend server in bytes.
+
+#### velocity.max-login-plugin-response-payload-size
+
+- **default**: `1048576` (1 MiB)
+- **description**: The maximum allowed size of login plugin response packets in bytes.
+
+#### velocity.max-queued-login-plugin-messages
+
+- **default**: `1024`
+- **description**: The maximum number of plugin messages that are queued for a player who has not finished joining a server yet. The player is disconnected if the limit is exceeded.
+
+#### velocity.max-queued-login-plugin-message-bytes
+
+- **default**: `4194304` (4 MiB)
+- **description**: The maximum total size (in bytes) of the plugin messages that are queued for a player who has not finished joining a server yet. The player is disconnected if the limit is exceeded.
+
+#### velocity.login-timeout
+
+- **default**: `30000`
+- **description**: The time (in milliseconds) that a client has to complete the login before it is disconnected. A value of `0` or lower disables the timeout.
 
 ## List of environment variables
 

@@ -34,4 +34,5 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           projectName: "papermc-docs"
           deploymentName: "Preview"
+          branch: "preview-${{ github.event.workflow_run.id }}"
           directory: ${{ steps.preview-build-artifact.outputs.download-path }}

@@ -44,8 +44,35 @@ These settings mostly cover the basic, most essential settings of the proxy.
 | `forwarding-secret-file`           | String  | The name of the file in which the forwarding secret is stored. This secret is used to ensure that player info forwarded by Velocity comes from your proxy and not from someone pretending to run Velocity. See the "Player info forwarding" section for more info. |
 | `announce-forge`                   | Boolean | This setting determines whether Velocity should present itself as a Forge/FML-compatible server. By default, this is disabled.                                                                                                                                     |
 | `kick-existing-players`            | Boolean | Allows restoring the Vanilla behavior of kicking users on the proxy if they try to reconnect (e.g. lost internet connection briefly).                                                                                                                              |
-| `ping-passthrough`                 | String  | Allows forwarding nothing (the default), the `MODS` (for Forge), the `DESCRIPTION`, or everything (`ALL`) from the `try` list (or forced host server connection order).                                                                                            |
+| `sample-players-in-ping`           | Boolean | If enabled (default is false), a sample of up to 12 online players is shown when hovering over the player count in the server list. It is not used if the [player information is passed through](#ping-passthrough-section) from a backend server.                 |
 | `enable-player-address-logging`    | Boolean | If disabled (default is true), player IP addresses will be replaced by `<ip address withheld>` in logs.                                                                                                                                                            |
+
+## `ping-passthrough` section
+
+These settings control which parts of a backend server's ping response Velocity passes on to the
+client, instead of using its own. Velocity uses the response of the first available server in the `try`
+list, or in the list of the matching [forced host](#forced-hosts-section). All of these settings are
+disabled by default.
+
+| Setting Name  | Type    | Description                                                                                          |
+|---------------|---------|------------------------------------------------------------------------------------------------------|
+| `version`     | Boolean | Whether to pass through the version.                                                                 |
+| `players`     | Boolean | Whether to pass through the player information, which includes the online and maximum player counts. |
+| `description` | Boolean | Whether to pass through the description (MOTD).                                                      |
+| `favicon`     | Boolean | Whether to pass through the favicon (server icon).                                                   |
+| `modinfo`     | Boolean | Whether to pass through the mod list (for Forge).                                                    |
+
+## `packet-limiter` section
+
+These settings limit how much data a client may send to the proxy. A client that exceeds one of the
+limits is disconnected.
+
+| Setting Name                    | Type    | Description                                                                                                                                                                                                                     |
+|---------------------------------|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `interval`                      | Integer | The size of the moving time window (in seconds) used to calculate the average rates. A larger window tolerates short bursts better. By default, this is 7 seconds.                                                              |
+| `packets-per-second`            | Integer | The maximum average number of packets per second. The default value of `-1` disables this check.                                                                                                                                |
+| `bytes-per-second`              | Integer | The maximum average number of bytes per second, measured before decompression. The default value of `-1` disables this check.                                                                                                   |
+| `decompressed-bytes-per-second` | Integer | The maximum average number of bytes per second, measured after decompression. This protects against small packets that expand to an excessive size. By default, this is `5242880` (5 MiB). A value of `-1` disables this check. |
 
 ## `servers` section
 

@@ -9,7 +9,7 @@ banner:
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import WaterfallConfigYML from "/src/config/waterfall/waterfall-config.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 This page details the various configuration settings exposed by Waterfall. These settings can be
 found in waterfall.yml.
@@ -25,4 +25,4 @@ Click on a leaf node to view the description for that setting.
 
 :::
 
-<ConfigNode data={parse(WaterfallConfigYML)} />
+<ConfigNode data={parseConfig(WaterfallConfigYML)} />

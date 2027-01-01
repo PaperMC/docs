@@ -7,15 +7,15 @@ tableOfContents: false
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import PaperWorldDefaultsYML from "/src/config/paper/paper-world-defaults.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
 The below YAML shows you the structure and default values for the world configuration (`config/paper-world-defaults.yml` and
 `world/dimensions/<namespace>/<key>/paper-world.yml`).
 
-Click on a leaf node to view the description for that setting.
+Click on a highlighted setting or section to view its description.
 
 :::
 
-<ConfigNode data={parse(PaperWorldDefaultsYML)} />
+<ConfigNode data={parseConfig(PaperWorldDefaultsYML)} />

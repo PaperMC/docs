@@ -7,7 +7,7 @@ tableOfContents: false
 
 import ConfigNode from "/src/components/ConfigNode.astro";
 import ServerPropertiesYML from "/src/config/paper/server-properties.yml?raw";
-import { parse } from "yaml";
+import { parseConfig } from "/src/utils/config";
 
 :::note
 
@@ -17,5 +17,5 @@ Click on a property to learn more about it.
 
 :::
 
-<ConfigNode data={parse(ServerPropertiesYML)} lang="properties" />
+<ConfigNode data={parseConfig(ServerPropertiesYML)} lang="properties" />
 

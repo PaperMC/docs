@@ -383,6 +383,10 @@ player-auto-save:
       ticks-per.autosave in bukkit.yml
 proxies:
   bungee-cord:
+    enabled:
+      default: false
+      description >-
+        Whether to enable BungeeCord support. This enables receiving forwarded player data and source IPs, and binding to unix domain sockets.
     online-mode:
       default: "true"
       description: >-

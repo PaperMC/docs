@@ -281,6 +281,7 @@ export default defineConfig({
                       items: [
                         "paper/dev/using-databases",
                         "paper/dev/debugging",
+                        "paper/dev/logging",
                         "paper/dev/internals",
                         "paper/dev/reading-stacktraces",
                       ],
